@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="fullScreenDialogTheme" format="reference" />
+
+    <attr name="colorClashStopped" format="color" />
+    <attr name="colorControlDisabled" format="color" />
+    <attr name="colorLogo" format="color" />
+
+    <!-- COUI 语义色，随日间/夜间主题切换 -->
+    <attr name="couiAccent" format="color" />
+    <attr name="couiAccentContainer" format="color" />
+    <attr name="couiCardBackground" format="color" />
+    <attr name="couiContainerBackground" format="color" />
+    <attr name="couiTextPrimary" format="color" />
+    <attr name="couiTextSecondary" format="color" />
+    <attr name="couiDivider" format="color" />
+    <attr name="couiRippleColor" format="color" />
+    <attr name="couiTrackOff" format="color" />
+    <attr name="couiGreen" format="color" />
+    <attr name="couiRed" format="color" />
+    <attr name="couiYellow" format="color" />
+    <attr name="couiOrange" format="color" />
+
+    <attr name="enabled" format="boolean" />
+    <attr name="text" format="string" />
+    <attr name="subtext" format="string" />
+    <attr name="icon" format="reference" />
+    <attr name="color" format="color" />
+    <attr name="placeholder" format="string" />
+    <attr name="title" format="string" />
+
+    <declare-styleable name="LargeActionCard">
+        <attr name="text" />
+        <attr name="subtext" />
+        <attr name="icon" />
+    </declare-styleable>
+
+    <declare-styleable name="LargeActionLabel">
+        <attr name="text" />
+        <attr name="subtext" />
+        <attr name="icon" />
+    </declare-styleable>
+
+    <declare-styleable name="ActionLabel">
+        <attr name="enabled" />
+        <attr name="text" />
+        <attr name="subtext" />
+        <attr name="icon" />
+    </declare-styleable>
+
+    <declare-styleable name="ActionTextField">
+        <attr name="enabled" />
+        <attr name="icon" />
+        <attr name="title" />
+        <attr name="text" />
+        <attr name="placeholder" />
+    </declare-styleable>
+
+    <declare-styleable name="Clickable">
+        <attr name="android:focusable" />
+        <attr name="android:clickable" />
+        <attr name="android:background" />
+        <attr name="android:foreground" />
+    </declare-styleable>
+</resources>

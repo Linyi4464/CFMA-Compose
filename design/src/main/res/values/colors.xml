@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- COUI 强调色：日间 #0080FF，夜间 #1A8CFF -->
+    <color name="color_clash_light">#FF0080FF</color>
+    <color name="color_clash_dark">#FF1A8CFF</color>
+    <color name="color_system_ui_overlay">#50000000</color>
+
+    <!-- COUI 页面底色与表面 -->
+    <color name="color_light_background">#FFF0F1F2</color>
+    <color name="color_dark_background">#FF000000</color>
+    <color name="color_dark_surface">#FF1E1E1E</color>
+
+    <color name="color_light_clash_stopped">#FF8A8A8A</color>
+    <color name="color_light_control_disabled">#4D000000</color>
+    <color name="color_dark_control_disabled">#4DFFFFFF</color>
+    <color name="color_error">#FFEB3B2F</color>
+
+    <!-- COUI 语义色板（日间） -->
+    <color name="coui_accent_light">#FF0080FF</color>
+    <color name="coui_accent_container_light">#1A0080FF</color>
+    <color name="coui_accent_pressed_light">#FF0070E0</color>
+    <color name="coui_background_light">#FFF0F1F2</color>
+    <color name="coui_surface_light">#FFFFFFFF</color>
+    <color name="coui_container_light">#FFFFFFFF</color>
+    <color name="coui_card_light">#FFFFFFFF</color>
+    <color name="coui_text_primary_light">#E6000000</color>
+    <color name="coui_text_secondary_light">#8A000000</color>
+    <color name="coui_divider_light">#1F000000</color>
+    <color name="coui_ripple_light">#14000000</color>
+    <color name="coui_track_off_light">#29000000</color>
+    <color name="coui_green_light">#FF00BD13</color>
+    <color name="coui_red_light">#FFEB3B2F</color>
+    <color name="coui_yellow_light">#FFFFB200</color>
+    <color name="coui_orange_light">#FFFF7700</color>
+
+    <!-- COUI 语义色板（夜间） -->
+    <color name="coui_accent_night">#FF1A8CFF</color>
+    <color name="coui_accent_container_night">#331A8CFF</color>
+    <color name="coui_accent_pressed_night">#FF1879DB</color>
+    <color name="coui_background_night">#FF000000</color>
+    <color name="coui_surface_night">#FF1E1E1E</color>
+    <color name="coui_container_night">#FF333333</color>
+    <color name="coui_card_night">#1AFFFFFF</color>
+    <color name="coui_text_primary_night">#E6FFFFFF</color>
+    <color name="coui_text_secondary_night">#8AFFFFFF</color>
+    <color name="coui_divider_night">#33FFFFFF</color>
+    <color name="coui_ripple_night">#1FFFFFFF</color>
+    <color name="coui_track_off_night">#3DFFFFFF</color>
+    <color name="coui_green_night">#FF24B232</color>
+    <color name="coui_red_night">#FFEB493D</color>
+    <color name="coui_yellow_night">#FFE5A100</color>
+    <color name="coui_orange_night">#FFF08222</color>
+
+    <!-- 固定色 -->
+    <color name="coui_white">#FFFFFFFF</color>
+    <color name="coui_black">#FF000000</color>
+    <color name="coui_switch_thumb">#FFFFFFFF</color>
+</resources>
