@@ -2,10 +2,12 @@
 
 基于 [Clash Meta for Android](https://github.com/MetaCubeX/ClashMetaForAndroid) 修改的版本：
 
-- UI 全部改为 Jetpack Compose，提供两套可切换风格：**COUI（ColorOS 17）** 与 **Miuix**
+- UI 全部改为 Jetpack Compose，提供三套可切换风格：**COUI（ColorOS 17）**、**Miuix** 与 **Material You（Material 3）**
 - Miuix 侧包含官方 `GlassTopAppBar` 渐变模糊、玻璃下拉菜单、iOS 液态玻璃底栏、Monet 动态取色
+- Material You 侧按 Android 14+ 规范：动态取色、单卡分组 + 背景色缺口分隔、行内锚定弹出菜单，17 个页面全部原生 Material 3
+- 三套界面代码完全隔离（`com.itos.coui` / `top.yukonga.miuix` / `androidx.compose.material3`），切换即时生效
 - 工具链升级：Gradle 9.9.1 / AGP 9.5.1 / Kotlin 2.4.20 / JDK 21 / compileSdk 37
-- 打包优化：R8 + 原生库压缩，臂 64 安装包约 45MB
+- 打包优化：R8 + 原生库压缩，arm64 安装包约 46MB
 
 > 这是**非官方**修改版，与 MetaCubeX 无关。原版请访问上游仓库。
 > 本项目按 **GPL-3.0** 分发，第三方组件许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
