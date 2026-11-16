@@ -134,8 +134,45 @@ class PropertiesDesign(context: Context) : Design<PropertiesDesign.Request>(cont
         )
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
-            if (com.github.kr328.clash.design.ui.currentUiStyle(context) ==
-                com.github.kr328.clash.design.model.UiStyle.Miuix
+            if (com.github.kr328.clash.design.ui.currentUiStyle(context)
+                == com.github.kr328.clash.design.model.UiStyle.Material
+            ) {
+                MaterialPropertiesScreen(
+                    profile = state.value.profile,
+                    processing = state.value.processing,
+                    progressText = state.value.progressText,
+                    editRequest = editRequest.value?.let { request ->
+                        MaterialEditRequest(
+                            title = request.title,
+                            hint = request.hint,
+                            errorText = request.errorText,
+                            initial = request.initial,
+                            validator = request.validator,
+                            apply = request.apply,
+                        )
+                    },
+                    exitPrompt = exitPrompt.value,
+                    onBack = { (context as? android.app.Activity)?.onBackPressed() },
+                    onCommit = { requestCommit() },
+                    onBrowse = { requestBrowseFiles() },
+                    onEditName = { inputName() },
+                    onEditUrl = { inputUrl() },
+                    onEditInterval = { inputInterval() },
+                    onEditAgeKey = { inputAgeSecretKey() },
+                    onEditApply = { request, value ->
+                        request.apply(value)
+                        editRequest.value = null
+                    },
+                    onEditDismiss = { editRequest.value = null },
+                    onExitAnswer = { answer ->
+                        exitPrompt.value = false
+                        exitContinuation?.invoke(answer)
+                        exitContinuation = null
+                    },
+                )
+                return@setContent
+            }
+            if (com.github.kr328.clash.design.ui.currentIsMiuix(context)
             ) {
                 MiuixPropertiesScreen(
                     profile = state.value.profile,

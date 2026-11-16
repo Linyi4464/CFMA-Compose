@@ -60,8 +60,16 @@ class HelpDesign(
         )
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
-            if (com.github.kr328.clash.design.ui.currentUiStyle(context) ==
-                com.github.kr328.clash.design.model.UiStyle.Miuix
+            if (com.github.kr328.clash.design.ui.currentUiStyle(context)
+                == com.github.kr328.clash.design.model.UiStyle.Material
+            ) {
+                MaterialHelpScreen(
+                    onBack = { (context as? Activity)?.onBackPressed() },
+                    openLink = openLink,
+                )
+                return@setContent
+            }
+            if (com.github.kr328.clash.design.ui.currentIsMiuix(context)
             ) {
                 MiuixHelpScreen(
                     onBack = { (context as? Activity)?.onBackPressed() },

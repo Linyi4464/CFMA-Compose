@@ -129,8 +129,36 @@ class ProxyDesign(
         )
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
-            if (com.github.kr328.clash.design.ui.currentUiStyle(context) ==
-                com.github.kr328.clash.design.model.UiStyle.Miuix
+            if (com.github.kr328.clash.design.ui.currentUiStyle(context)
+                == com.github.kr328.clash.design.model.UiStyle.Material
+            ) {
+                MaterialProxyScreen(
+                    pages = state.value.pages.map { page ->
+                        MaterialProxyPage(
+                            proxies = page.proxies,
+                            selectable = page.selectable,
+                            selected = page.selected,
+                            urlTesting = page.urlTesting,
+                        )
+                    },
+                    current = state.value.current,
+                    columns = state.value.columns,
+                    groups = groupNames,
+                    mode = overrideMode,
+                    excludeNotSelectable = uiStore.proxyExcludeNotSelectable,
+                    proxySort = uiStore.proxySort,
+                    onBack = { (context as? Activity)?.onBackPressed() },
+                    onSelectGroup = { setCurrentGroup(it) },
+                    onSelectProxy = { name -> selectCurrent(name) },
+                    onUrlTest = { requestUrlTesting() },
+                    onExcludeNotSelectable = { setExcludeNotSelectable(it) },
+                    onLayout = { setLayout(it) },
+                    onSort = { setSort(it) },
+                    onMode = { requestMode(it) },
+                )
+                return@setContent
+            }
+            if (com.github.kr328.clash.design.ui.currentIsMiuix(context)
             ) {
                 MiuixProxyScreen(
                     pages = state.value.pages.map { page ->

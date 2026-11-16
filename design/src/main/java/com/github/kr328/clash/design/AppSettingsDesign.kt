@@ -103,8 +103,53 @@ class AppSettingsDesign(
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
             if (com.github.kr328.clash.design.ui.currentUiStyle(context) ==
-                com.github.kr328.clash.design.model.UiStyle.Miuix
+                com.github.kr328.clash.design.model.UiStyle.Material
             ) {
+                MaterialAppSettingsScreen(
+                    autoRestart = state.value.autoRestart,
+                    darkMode = state.value.darkMode,
+                    hideAppIcon = state.value.hideAppIcon,
+                    hideFromRecents = state.value.hideFromRecents,
+                    dynamicNotification = state.value.dynamicNotification,
+                    uiStyle = state.value.uiStyle,
+                    diagnosticLogs = state.value.diagnosticLogs,
+                    onBack = { (context as? Activity)?.onBackPressed() },
+                    onAutoRestart = { value ->
+                        behavior.autoRestart = value
+                        state.value = state.value.copy(autoRestart = value)
+                    },
+                    onUiStyle = { value ->
+                        uiStore.uiStyle = value
+                        state.value = state.value.copy(uiStyle = value)
+                        requests.trySend(Request.ReCreateAllActivities)
+                    },
+                    onDarkMode = { value ->
+                        uiStore.darkMode = value
+                        state.value = state.value.copy(darkMode = value)
+                        requests.trySend(Request.ReCreateAllActivities)
+                    },
+                    onHideAppIcon = { value ->
+                        onHideIconChange(value)
+                        uiStore.hideAppIcon = value
+                        state.value = state.value.copy(hideAppIcon = value)
+                    },
+                    onHideFromRecents = { value ->
+                        uiStore.hideFromRecents = value
+                        state.value = state.value.copy(hideFromRecents = value)
+                    },
+                    onDynamicNotification = { value ->
+                        srvStore.dynamicNotification = value
+                        state.value = state.value.copy(dynamicNotification = value)
+                    },
+                    onDiagnosticLogs = { value ->
+                        uiStore.diagnosticLogs = value
+                        state.value = state.value.copy(diagnosticLogs = value)
+                    },
+                    onOpenMiuixSettings = { requests.trySend(Request.OpenMiuixSettings) },
+                )
+                return@setContent
+            }
+            if (com.github.kr328.clash.design.ui.currentIsMiuix(context)) {
                 MiuixAppSettingsScreen(
                     state = state.value,
                     onBack = { (context as? Activity)?.onBackPressed() },
@@ -120,6 +165,7 @@ class AppSettingsDesign(
                     onUiStyle = { value ->
                         uiStore.uiStyle = value
                         state.value = state.value.copy(uiStyle = value)
+                        requests.trySend(Request.ReCreateAllActivities)
                     },
                     onHideAppIcon = { value ->
                         onHideIconChange(value)
@@ -160,6 +206,7 @@ class AppSettingsDesign(
                 onUiStyle = { value ->
                     uiStore.uiStyle = value
                     state.value = state.value.copy(uiStyle = value)
+                        requests.trySend(Request.ReCreateAllActivities)
                 },
                 onDarkMode = { value ->
                     uiStore.darkMode = value
@@ -236,10 +283,10 @@ private fun AppSettingsScreen(
                     com.github.kr328.clash.design.ui.CouiMenuSelectRow(
                         title = context.getString(R.string.ui_style),
                         icon = R.drawable.ic_baseline_palette,
-                        summary = if (state.uiStyle == com.github.kr328.clash.design.model.UiStyle.Miuix) {
-                            "Miuix"
-                        } else {
-                            "COUI (ColorOS)"
+                        summary = when (state.uiStyle) {
+                            com.github.kr328.clash.design.model.UiStyle.Miuix -> "Miuix"
+                            com.github.kr328.clash.design.model.UiStyle.Material -> "Material You"
+                            else -> "COUI (ColorOS)"
                         },
                         items = listOf(
                             com.itos.coui.menu.CouiMenuItem(
@@ -251,6 +298,11 @@ private fun AppSettingsScreen(
                                 com.github.kr328.clash.design.model.UiStyle.Miuix,
                                 "Miuix",
                                 selected = state.uiStyle == com.github.kr328.clash.design.model.UiStyle.Miuix,
+                            ),
+                            com.itos.coui.menu.CouiMenuItem(
+                                com.github.kr328.clash.design.model.UiStyle.Material,
+                                "Material You",
+                                selected = state.uiStyle == com.github.kr328.clash.design.model.UiStyle.Material,
                             ),
                         ),
                         onSelect = onUiStyle,
@@ -582,13 +634,20 @@ private fun MiuixAppSettingsScreen(
                 ) {
                     MiuixEnumRow(
                         title = context.getString(R.string.ui_style),
-                        items = listOf("COUI (ColorOS)", "Miuix"),
-                        selectedIndex = if (state.uiStyle == com.github.kr328.clash.design.model.UiStyle.Miuix) 1 else 0,
+                        items = listOf("COUI (ColorOS)", "Miuix", "Material You"),
+                        selectedIndex = when (state.uiStyle) {
+                            com.github.kr328.clash.design.model.UiStyle.Coui -> 0
+                            com.github.kr328.clash.design.model.UiStyle.Miuix -> 1
+                            com.github.kr328.clash.design.model.UiStyle.Material -> 2
+                        },
                         backdrop = backdrop,
                     ) { index ->
                         onUiStyle(
-                            if (index == 1) com.github.kr328.clash.design.model.UiStyle.Miuix
-                            else com.github.kr328.clash.design.model.UiStyle.Coui
+                            when (index) {
+                                1 -> com.github.kr328.clash.design.model.UiStyle.Miuix
+                                2 -> com.github.kr328.clash.design.model.UiStyle.Material
+                                else -> com.github.kr328.clash.design.model.UiStyle.Coui
+                            }
                         )
                     }
                     MiuixEnumRow(

@@ -105,9 +105,55 @@ class NetworkSettingsDesign(
         )
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
-            if (com.github.kr328.clash.design.ui.currentUiStyle(context) ==
-                com.github.kr328.clash.design.model.UiStyle.Miuix
-            ) {
+            if (com.github.kr328.clash.design.ui.currentUiStyle(context) == com.github.kr328.clash.design.model.UiStyle.Material) {
+                MaterialNetworkSettingsScreen(
+                    enableVpn = state.value.enableVpn,
+                    bypassPrivateNetwork = state.value.bypassPrivateNetwork,
+                    dnsHijacking = state.value.dnsHijacking,
+                    allowBypass = state.value.allowBypass,
+                    allowIpv6 = state.value.allowIpv6,
+                    systemProxy = state.value.systemProxy,
+                    tunStack = state.value.tunStack,
+                    accessControlMode = state.value.accessControlMode,
+                    running = running,
+                    onBack = { (context as? Activity)?.onBackPressed() },
+                    onEnableVpn = { value ->
+                        uiStore.enableVpn = value
+                        state.value = state.value.copy(enableVpn = value)
+                    },
+                    onBypass = { value ->
+                        srvStore.bypassPrivateNetwork = value
+                        state.value = state.value.copy(bypassPrivateNetwork = value)
+                    },
+                    onDnsHijacking = { value ->
+                        srvStore.dnsHijacking = value
+                        state.value = state.value.copy(dnsHijacking = value)
+                    },
+                    onAllowBypass = { value ->
+                        srvStore.allowBypass = value
+                        state.value = state.value.copy(allowBypass = value)
+                    },
+                    onAllowIpv6 = { value ->
+                        srvStore.allowIpv6 = value
+                        state.value = state.value.copy(allowIpv6 = value)
+                    },
+                    onSystemProxy = { value ->
+                        srvStore.systemProxy = value
+                        state.value = state.value.copy(systemProxy = value)
+                    },
+                    onTunStack = { value ->
+                        srvStore.tunStackMode = value
+                        state.value = state.value.copy(tunStack = value)
+                    },
+                    onAccessControl = { value ->
+                        srvStore.accessControlMode = value
+                        state.value = state.value.copy(accessControlMode = value)
+                    },
+                    onAccessControlList = { requests.trySend(Request.StartAccessControlList) },
+                )
+                return@setContent
+            }
+            if (com.github.kr328.clash.design.ui.currentIsMiuix(context)) {
                 MiuixNetworkSettingsScreen(
                     state = state.value,
                     running = running,

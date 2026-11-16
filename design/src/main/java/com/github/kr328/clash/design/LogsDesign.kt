@@ -84,8 +84,25 @@ class LogsDesign(context: Context) : Design<LogsDesign.Request>(context) {
         )
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
-            if (com.github.kr328.clash.design.ui.currentUiStyle(context) ==
-                com.github.kr328.clash.design.model.UiStyle.Miuix
+            if (com.github.kr328.clash.design.ui.currentUiStyle(context)
+                == com.github.kr328.clash.design.model.UiStyle.Material
+            ) {
+                MaterialLogsScreen(
+                    logs = logs,
+                    deletePrompt = deletePrompt,
+                    onBack = { (context as? Activity)?.onBackPressed() },
+                    onStartLogcat = { requests.trySend(Request.StartLogcat) },
+                    onDeleteAll = { requests.trySend(Request.DeleteAll) },
+                    onOpen = { requests.trySend(Request.OpenFile(it)) },
+                    onDeleteAnswer = { answer ->
+                        deleteContinuation?.invoke(answer)
+                        deleteContinuation = null
+                        deletePrompt = false
+                    },
+                )
+                return@setContent
+            }
+            if (com.github.kr328.clash.design.ui.currentIsMiuix(context)
             ) {
                 MiuixLogsScreen(
                     logs = logs,

@@ -70,9 +70,16 @@ class AboutDesign(
         )
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
-            if (com.github.kr328.clash.design.ui.currentUiStyle(context) ==
-                com.github.kr328.clash.design.model.UiStyle.Miuix
-            ) {
+            val uiStyle = com.github.kr328.clash.design.ui.currentUiStyle(context)
+            if (uiStyle == com.github.kr328.clash.design.model.UiStyle.Material) {
+                MaterialAboutScreen(
+                    version = state.value,
+                    onBack = { (context as? android.app.Activity)?.onBackPressed() },
+                    onOpenLink = { url -> requests.trySend(Request.OpenLink(url)) },
+                )
+                return@setContent
+            }
+            if (uiStyle == com.github.kr328.clash.design.model.UiStyle.Miuix) {
                 MiuixAboutScreen(
                     version = state.value,
                     onBack = { (context as? android.app.Activity)?.onBackPressed() },

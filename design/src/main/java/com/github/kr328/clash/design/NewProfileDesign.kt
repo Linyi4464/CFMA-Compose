@@ -73,8 +73,19 @@ class NewProfileDesign(context: Context) : Design<NewProfileDesign.Request>(cont
         )
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
-            if (com.github.kr328.clash.design.ui.currentUiStyle(context) ==
-                com.github.kr328.clash.design.model.UiStyle.Miuix
+            if (com.github.kr328.clash.design.ui.currentUiStyle(context)
+                == com.github.kr328.clash.design.model.UiStyle.Material
+            ) {
+                MaterialNewProfileScreen(
+                    state = state.value,
+                    title = title,
+                    onBack = { (context as? Activity)?.onBackPressed() },
+                    onCreate = { requestCreate(it) },
+                    onDetail = { requests.trySend(Request.OpenDetail(it)) },
+                )
+                return@setContent
+            }
+            if (com.github.kr328.clash.design.ui.currentIsMiuix(context)
             ) {
                 MiuixNewProfileScreen(
                     state = state.value,

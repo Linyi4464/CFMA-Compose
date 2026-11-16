@@ -90,8 +90,26 @@ class LogcatDesign(
         )
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
-            if (com.github.kr328.clash.design.ui.currentUiStyle(context) ==
-                com.github.kr328.clash.design.model.UiStyle.Miuix
+            if (com.github.kr328.clash.design.ui.currentUiStyle(context)
+                == com.github.kr328.clash.design.model.UiStyle.Material
+            ) {
+                MaterialLogcatScreen(
+                    messages = messages,
+                    streaming = streamingState,
+                    timeFormat = timeFormat,
+                    onCopy = { text ->
+                        val data = ClipData.newPlainText("log_message", text)
+                        context.getSystemService<ClipboardManager>()?.setPrimaryClip(data)
+                        launch { showToast(R.string.copied, ToastDuration.Short) }
+                    },
+                    onBack = { requests.trySend(Request.Close) },
+                    onDelete = { requests.trySend(Request.Delete) },
+                    onStop = { requests.trySend(Request.Stop) },
+                    onExport = { requests.trySend(Request.Export) },
+                )
+                return@setContent
+            }
+            if (com.github.kr328.clash.design.ui.currentIsMiuix(context)
             ) {
                 MiuixLogcatScreen(
                     messages = messages,

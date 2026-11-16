@@ -89,8 +89,35 @@ class MetaFeatureSettingsDesign(
         )
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
-            if (com.github.kr328.clash.design.ui.currentUiStyle(context) ==
-                com.github.kr328.clash.design.model.UiStyle.Miuix
+            if (com.github.kr328.clash.design.ui.currentUiStyle(context)
+                == com.github.kr328.clash.design.model.UiStyle.Material
+            ) {
+                MaterialMetaFeatureScreen(
+                    version = version,
+                    configuration = configuration,
+                    resetPrompt = resetPrompt,
+                    ageHelperHybrid = ageHelperHybrid,
+                    onEditAgeHelper = { ageHelperHybrid = it },
+                    onReset = { requestClear() },
+                    onResetAnswer = { answer ->
+                        resetPrompt = false
+                        resetContinuation?.invoke(answer)
+                        resetContinuation = null
+                    },
+                    onRequest = { requests.trySend(it) },
+                    onBack = { (context as? Activity)?.onBackPressed() },
+                    onCopy = { label, value ->
+                        if (value.isNotBlank()) {
+                            val data = ClipData.newPlainText(label, value)
+                            context.getSystemService<ClipboardManager>()?.setPrimaryClip(data)
+                            launch { showToast(R.string.copied, ToastDuration.Short) }
+                        }
+                    },
+                    invalidate = { version++ },
+                )
+                return@setContent
+            }
+            if (com.github.kr328.clash.design.ui.currentIsMiuix(context)
             ) {
                 MiuixMetaFeatureScreen(
                     version = version,

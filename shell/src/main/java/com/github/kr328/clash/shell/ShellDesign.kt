@@ -297,7 +297,11 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
         val collapse = androidx.compose.animation.core.FastOutSlowInEasing.transform(collapseRaw)
 
 
-        if (state.uiStyle == com.github.kr328.clash.design.model.UiStyle.Miuix) {
+        if (state.uiStyle == com.github.kr328.clash.design.model.UiStyle.Material) {
+            MaterialShell(state, design)
+            return
+        }
+        if (state.uiStyle != com.github.kr328.clash.design.model.UiStyle.Coui) {
             MiuixShell(state, design)
             return
         }

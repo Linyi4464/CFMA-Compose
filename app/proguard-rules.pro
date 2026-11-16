@@ -57,3 +57,15 @@
     boolean getDEBUG() return false;
     boolean getRECOVER_STACK_TRACES() return false;
 }
+# ---- QR scanner (quickie + ML Kit + CameraX) ----
+# ML Kit loads components via manifest metadata + reflection; R8 shrinking removes
+# classes that are only reflectively referenced, which makes the scanner throw
+# immediately (QRError). Keep them all.
+-keep class io.github.g00fy2.quickie.** { *; }
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_barcode.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_common.** { *; }
+-keep class com.google.mlkit.common.internal.** { *; }
+-keep class androidx.camera.** { *; }
+-dontwarn com.google.mlkit.**
+-dontwarn io.github.g00fy2.quickie.**

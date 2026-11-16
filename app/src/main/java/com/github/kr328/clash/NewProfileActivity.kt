@@ -180,7 +180,10 @@ class NewProfileActivity : BaseActivity<NewProfileDesign>() {
 
                 QRUserCanceled -> {}
                 QRMissingPermission -> design?.showExceptionToast(getString(R.string.import_from_qr_no_permission))
-                is QRError -> design?.showExceptionToast(getString(R.string.import_from_qr_exception))
+                is QRError -> design?.showExceptionToast(
+                    getString(R.string.import_from_qr_exception) + ": " +
+                        (result.exception.message ?: result.exception.javaClass.simpleName)
+                )
             }
         }
     }

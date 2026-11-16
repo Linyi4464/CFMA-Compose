@@ -82,8 +82,19 @@ class ProvidersDesign(
         )
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
-            if (com.github.kr328.clash.design.ui.currentUiStyle(context) ==
-                com.github.kr328.clash.design.model.UiStyle.Miuix
+            if (com.github.kr328.clash.design.ui.currentUiStyle(context)
+                == com.github.kr328.clash.design.model.UiStyle.Material
+            ) {
+                MaterialProvidersScreen(
+                    rows = rows,
+                    onBack = { (context as? Activity)?.onBackPressed() },
+                    onUpdate = { row ->
+                        requests.trySend(Request.Update(rows.indexOf(row), row.provider))
+                    },
+                )
+                return@setContent
+            }
+            if (com.github.kr328.clash.design.ui.currentIsMiuix(context)
             ) {
                 MiuixProvidersScreen(
                     rows = rows,

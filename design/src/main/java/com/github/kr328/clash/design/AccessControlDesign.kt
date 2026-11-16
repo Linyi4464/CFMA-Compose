@@ -103,8 +103,31 @@ class AccessControlDesign(
         )
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
-            if (com.github.kr328.clash.design.ui.currentUiStyle(context) ==
-                com.github.kr328.clash.design.model.UiStyle.Miuix
+            if (com.github.kr328.clash.design.ui.currentUiStyle(context)
+                == com.github.kr328.clash.design.model.UiStyle.Material
+            ) {
+                MaterialAccessControlScreen(
+                    apps = appsState,
+                    selected = selectedSnapshot,
+                    version = version,
+                    query = query,
+                    searchOpen = searchOpen,
+                    uiStore = uiStore,
+                    onBack = { (context as? Activity)?.onBackPressed() },
+                    onToggle = { packageName ->
+                        if (packageName in selected) selected.remove(packageName) else selected.add(packageName)
+                        selectedSnapshot = selected.toSet()
+                        version++
+                    },
+                    onQuery = { query = it },
+                    onSearchOpen = { searchOpen = true; query = "" },
+                    onSearchClose = { searchOpen = false; query = "" },
+                    onRequest = { requests.trySend(it) },
+                    onReload = { requests.trySend(Request.ReloadApps) },
+                )
+                return@setContent
+            }
+            if (com.github.kr328.clash.design.ui.currentIsMiuix(context)
             ) {
                 MiuixAccessControlScreen(
                     apps = appsState,

@@ -4,6 +4,9 @@ package com.github.kr328.clash.design.model
 enum class UiStyle {
     Coui,
     Miuix,
+
+    /** Material You（Material 3 + 动态取色）。 */
+    Material,
 }
 
 /** miuix 底栏样式。 */

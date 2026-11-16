@@ -103,8 +103,25 @@ class OverrideSettingsDesign(
         )
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
-            if (com.github.kr328.clash.design.ui.currentUiStyle(context) ==
-                com.github.kr328.clash.design.model.UiStyle.Miuix
+            if (com.github.kr328.clash.design.ui.currentUiStyle(context)
+                == com.github.kr328.clash.design.model.UiStyle.Material
+            ) {
+                MaterialOverrideScreen(
+                    version = version.value,
+                    configuration = configuration,
+                    resetPrompt = resetPrompt,
+                    onReset = { requestClear() },
+                    onResetAnswer = { answer ->
+                        resetPrompt = false
+                        resetContinuation?.invoke(answer)
+                        resetContinuation = null
+                    },
+                    onBack = { (context as? Activity)?.onBackPressed() },
+                    invalidate = { version.value++ },
+                )
+                return@setContent
+            }
+            if (com.github.kr328.clash.design.ui.currentIsMiuix(context)
             ) {
                 MiuixOverrideScreen(
                     version = version.value,

@@ -30,3 +30,6 @@ fun miuixNavBarStyle(context: Context): com.github.kr328.clash.design.model.Miui
 fun miuixMonetEnabled(context: Context): Boolean = context
     .getSharedPreferences("ui", Context.MODE_PRIVATE)
     .getBoolean("miuix_monet", false)
+/** 是否使用 miuix 系界面（Miuix 或尚未单独实现的 Material 页面统一回落 miuix）。 */
+fun currentIsMiuix(context: Context): Boolean =
+    currentUiStyle(context) != com.github.kr328.clash.design.model.UiStyle.Coui

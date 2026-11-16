@@ -97,8 +97,39 @@ class FilesDesign(context: Context) : Design<FilesDesign.Request>(context) {
         )
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
-            if (com.github.kr328.clash.design.ui.currentUiStyle(context) ==
-                com.github.kr328.clash.design.model.UiStyle.Miuix
+            if (com.github.kr328.clash.design.ui.currentUiStyle(context)
+                == com.github.kr328.clash.design.model.UiStyle.Material
+            ) {
+                MaterialFilesScreen(
+                    files = state.value.files,
+                    editable = configurationEditable,
+                    inBaseDir = state.value.currentInBaseDir,
+                    now = state.value.now,
+                    menuFile = state.value.menuFile,
+                    onBack = { (context as? Activity)?.onBackPressed() },
+                    onNew = { requestNew() },
+                    onOpen = { requestOpen(it) },
+                    onMenu = { state.value = state.value.copy(menuFile = it) },
+                    onDismissMenu = { state.value = state.value.copy(menuFile = null) },
+                    onAction = { file, action ->
+                        state.value = state.value.copy(menuFile = null)
+                        when (action) {
+                            0 -> requests.trySend(Request.RenameFile(file))
+                            1 -> requests.trySend(Request.ImportFile(file))
+                            2 -> requests.trySend(Request.ExportFile(file))
+                            3 -> requests.trySend(Request.DeleteFile(file))
+                        }
+                    },
+                    rename = renameRequest.value,
+                    onRenameDismiss = { renameRequest.value = null },
+                    onRenameSubmit = { value ->
+                        renameRequest.value?.second?.invoke(value)
+                        renameRequest.value = null
+                    },
+                )
+                return@setContent
+            }
+            if (com.github.kr328.clash.design.ui.currentIsMiuix(context)
             ) {
                 MiuixFilesScreen(
                     files = state.value.files,

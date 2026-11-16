@@ -297,13 +297,34 @@ internal fun MiuixProxyScreen(
                     FloatingActionButton(
                         onClick = { if (!page.urlTesting) onUrlTest() },
                         modifier = Modifier.padding(end = 20.dp, bottom = 28.dp),
+                        // 测速中：按钮变灰，提示正在测速
+                        containerColor = if (page.urlTesting) {
+                            MiuixTheme.colorScheme.disabledPrimaryButton
+                        } else {
+                            MiuixTheme.colorScheme.primary
+                        },
                     ) {
-                        Image(
-                            imageVector = MiuixIcons.Refresh,
-                            contentDescription = null,
-                            colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onPrimary),
-                            modifier = Modifier.size(24.dp),
-                        )
+                        if (page.urlTesting) {
+                            top.yukonga.miuix.kmp.basic.CircularProgressIndicator(
+                                size = 22.dp,
+                                strokeWidth = 2.5.dp,
+                                colors = top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
+                                    .progressIndicatorColors(
+                                        foregroundColor =
+                                            MiuixTheme.colorScheme.disabledOnPrimaryButton,
+                                        disabledForegroundColor =
+                                            MiuixTheme.colorScheme.disabledOnPrimaryButton,
+                                        backgroundColor = Color.Transparent,
+                                    ),
+                            )
+                        } else {
+                            Image(
+                                imageVector = MiuixIcons.Refresh,
+                                contentDescription = null,
+                                colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onPrimary),
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
                     }
                 }
             },
