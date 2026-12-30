@@ -306,59 +306,11 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
         val homeBehavior = CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(homeScroll)
         val profilesBehavior = CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(profilesScroll)
         val settingsBehavior = CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(settingsScroll)
-        val activeBehavior = when (state.tab) {
-            CouiTab.Home -> homeBehavior
-            CouiTab.Profiles -> profilesBehavior
-            CouiTab.Settings -> settingsBehavior
-        }
 
         CouiScaffold(
             selected = state.tab,
             onSelect = { tab -> design.showTab(tab) },
-            modifier = Modifier.nestedScroll(activeBehavior.nestedScrollConnection),
-            topBar = {
-                LargeTopAppBar(
-                    title = {
-                        BasicText(
-                            text = when (state.tab) {
-                                CouiTab.Home -> context.getString(R.string.home_title)
-                                CouiTab.Profiles -> context.getString(R.string.profile)
-                                CouiTab.Settings -> context.getString(R.string.settings)
-                            },
-                            style = LocalCouiTextStyle.current.copy(color = CouiTheme.contentColor),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
-                    actions = {
-                        when (state.tab) {
-                            CouiTab.Home -> CouiTopBarButton(
-                                icon = R.drawable.ic_baseline_settings,
-                                onClick = { design.request(Request.OpenSettings(Request.SettingsPage.App)) },
-                            )
-
-                            CouiTab.Profiles -> {
-                                if (state.profiles.updatable) {
-                                    CouiTopBarButton(
-                                        icon = R.drawable.ic_baseline_sync,
-                                        onClick = { design.request(Request.UpdateAll) },
-                                    )
-                                }
-
-                                CouiTopBarButton(
-                                    icon = R.drawable.ic_baseline_add,
-                                    onClick = { design.request(Request.Create) },
-                                )
-                            }
-
-                            else -> Unit
-                        }
-                    },
-                    scrollBehavior = activeBehavior,
-                )
-            },
         ) { padding ->
-            val contentPadding = activeBehavior.state.contentPadding(padding, LocalDensity.current)
             com.itos.coui.menu.ProvideCouiMenuBackdrop(isolateContent = false) { windowSource ->
             Box(Modifier.fillMaxSize().then(windowSource)) {
             androidx.compose.foundation.pager.HorizontalPager(
@@ -367,10 +319,33 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
                 beyondViewportPageCount = CouiTab.entries.size - 1,
                 overscrollEffect = null,
             ) { page ->
-                when (CouiTab.entries[page]) {
-                    CouiTab.Home -> HomeBody(state, homeScroll, contentPadding) { design.request(it) }
-                    CouiTab.Profiles -> ProfilesBody(state, design, profilesScroll, contentPadding)
-                    CouiTab.Settings -> SettingsBody(settingsScroll, contentPadding) { design.request(it) }
+                val tab = CouiTab.entries[page]
+                val behavior = when (tab) {
+                    CouiTab.Home -> homeBehavior
+                    CouiTab.Profiles -> profilesBehavior
+                    CouiTab.Settings -> settingsBehavior
+                }
+                com.itos.coui.layout.Scaffold(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clipToBounds()
+                        .nestedScroll(behavior.nestedScrollConnection),
+                    containerColor = CouiTheme.colorScheme.background,
+                    topBar = { CouiPageTopBar(tab, state, design, behavior) },
+                ) { pagePadding ->
+                    val pagePaddingWithBottomBar = object : PaddingValues by pagePadding {
+                        override fun calculateBottomPadding() =
+                            padding.calculateBottomPadding()
+                    }
+                    val contentPadding = behavior.state.contentPadding(
+                        pagePaddingWithBottomBar,
+                        LocalDensity.current,
+                    )
+                    when (tab) {
+                        CouiTab.Home -> HomeBody(state, homeScroll, contentPadding) { design.request(it) }
+                        CouiTab.Profiles -> ProfilesBody(state, design, profilesScroll, contentPadding)
+                        CouiTab.Settings -> SettingsBody(settingsScroll, contentPadding) { design.request(it) }
+                    }
                 }
             }
             }
@@ -416,6 +391,55 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
             }
             }
         }
+    }
+
+    @Composable
+    private fun CouiPageTopBar(
+        tab: CouiTab,
+        state: UiState,
+        design: ShellDesign,
+        scrollBehavior: com.itos.coui.topappbar.CouiTopAppBarScrollBehavior,
+    ) {
+        val context = LocalContext.current
+        LargeTopAppBar(
+            title = {
+                BasicText(
+                    text = when (tab) {
+                        CouiTab.Home -> context.getString(R.string.home_title)
+                        CouiTab.Profiles -> context.getString(R.string.profile)
+                        CouiTab.Settings -> context.getString(R.string.settings)
+                    },
+                    style = LocalCouiTextStyle.current.copy(color = CouiTheme.contentColor),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            actions = {
+                when (tab) {
+                    CouiTab.Home -> CouiTopBarButton(
+                        icon = R.drawable.ic_baseline_settings,
+                        onClick = { design.request(Request.OpenSettings(Request.SettingsPage.App)) },
+                    )
+
+                    CouiTab.Profiles -> {
+                        if (state.profiles.updatable) {
+                            CouiTopBarButton(
+                                icon = R.drawable.ic_baseline_sync,
+                                onClick = { design.request(Request.UpdateAll) },
+                            )
+                        }
+
+                        CouiTopBarButton(
+                            icon = R.drawable.ic_baseline_add,
+                            onClick = { design.request(Request.Create) },
+                        )
+                    }
+
+                    else -> Unit
+                }
+            },
+            scrollBehavior = scrollBehavior,
+        )
     }
 
     @Composable
