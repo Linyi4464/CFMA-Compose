@@ -49,6 +49,7 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.github.kr328.clash.core.model.TunnelState
@@ -74,9 +75,9 @@ import com.itos.coui.layout.Item
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.text.Text
 import com.itos.coui.theme.CouiTheme
+import com.itos.coui.theme.LocalCouiTextStyle
 import com.itos.coui.topappbar.CouiTopAppBarDefaults
 import com.itos.coui.topappbar.LargeTopAppBar
-import androidx.compose.material3.Text as MaterialText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
@@ -317,13 +318,15 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
             topBar = {
                 LargeTopAppBar(
                     title = {
-                        MaterialText(
+                        BasicText(
                             text = when (state.tab) {
                                 CouiTab.Home -> context.getString(R.string.application_name)
                                 CouiTab.Profiles -> context.getString(R.string.profile)
                                 CouiTab.Settings -> context.getString(R.string.settings)
                             },
+                            style = LocalCouiTextStyle.current.copy(color = CouiTheme.contentColor),
                             maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     },
                     actions = {
