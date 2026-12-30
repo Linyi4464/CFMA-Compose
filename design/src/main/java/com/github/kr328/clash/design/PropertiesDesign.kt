@@ -347,6 +347,7 @@ class PropertiesDesign(context: Context) : Design<PropertiesDesign.Request>(cont
             val colors = CouiPageDefaults.themeColors()
             val profile = state.profile
             val backdrop = com.itos.coui.backdrop.rememberCouiBackdrop()
+            val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
 
             Box(Modifier.fillMaxSize().background(colors.background)) {
                 Box(
@@ -405,41 +406,16 @@ class PropertiesDesign(context: Context) : Design<PropertiesDesign.Request>(cont
 
                     Spacer(Modifier.height(16.dp))
 
-                    val commitSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-                    val commitPress = com.itos.coui.motion.rememberCouiPressMotion()
-
-                    Row(
-                        Modifier
+                    com.itos.coui.button.Button(
+                        modifier = Modifier
                             .padding(horizontal = CouiPageDefaults.horizontalMargin)
-                            .fillMaxWidth()
-                            .height(50.dp)
-                            .clip(CouiPageDefaults.shape)
-                            .background(colors.accent)
-                            .graphicsLayer {
-                                scaleX = 1f + (commitPress.scale.value - 1f) * 2.2f
-                                scaleY = 1f + (commitPress.scale.value - 1f) * 2.2f
-                            }
-                            .couiPressMotion(commitPress, true)
-                            .couiButtonFeedback(
-                                dark = CouiTheme.isDark,
-                                interactionSource = commitSource,
-                            )
-                            .clickable(
-                                interactionSource = commitSource,
-                                indication = null,
-                                role = androidx.compose.ui.semantics.Role.Button,
-                                onClick = onCommit,
-                            )
-                            .padding(vertical = 14.dp),
-                        horizontalArrangement = Arrangement.Center,
+                            .fillMaxWidth(),
+                        onClick = onCommit,
+                        style = com.itos.coui.button.CouiButtonStyle.Primary,
                     ) {
-                        BasicText(
+                        Text(
                             text = context.getString(R.string.ok),
-                            style = TextStyle(
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = androidx.compose.ui.graphics.Color.White,
-                            ),
+                            kind = CouiTextKind.Button,
                         )
                     }
 
@@ -497,6 +473,8 @@ class PropertiesDesign(context: Context) : Design<PropertiesDesign.Request>(cont
                     visible = state.processing,
                     message = state.progressText ?: context.getString(R.string.initializing),
                     dark = context.isCouiDarkTheme(),
+                    material = dialogWindow.material,
+                    backdrop = dialogWindow.backdrop,
                 )
             }
 
@@ -511,6 +489,8 @@ class PropertiesDesign(context: Context) : Design<PropertiesDesign.Request>(cont
                     dismissAction = com.github.kr328.clash.design.ui.couiSecondaryAction(context.getString(R.string.cancel), { onExitAnswer(false) }),
                     title = context.getString(R.string.exit_without_save),
                     message = context.getString(R.string.exit_without_save_warning),
+                    material = dialogWindow.material,
+                    backdrop = dialogWindow.backdrop,
                 )
             }
         }
@@ -523,31 +503,31 @@ class PropertiesDesign(context: Context) : Design<PropertiesDesign.Request>(cont
         onApply: (EditRequest, String) -> Unit,
     ) {
         val context = LocalContext.current
-        var value by remember(request) { mutableStateOf(TextFieldValue(request.initial)) }
+        val inputState = androidx.compose.foundation.text.input.rememberTextFieldState(request.initial)
         var error by remember(request) { mutableStateOf<String?>(null) }
+        var errorFor by remember(request) { mutableStateOf("") }
+        val text = inputState.text.toString()
+        val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
 
         InputDialog(
-            value = value,
-            onValueChange = {
-                value = it
-                error = null
-            },
+            state = inputState,
             onDismissRequest = onDismiss,
             confirmAction = com.github.kr328.clash.design.ui.couiPrimaryAction(context.getString(R.string.ok), {
-                if (request.validator(value.text)) {
-                    onApply(request, value.text)
+                if (request.validator(text)) {
+                    onApply(request, text)
                 } else {
                     error = request.errorText
+                    errorFor = text
                 }
             }),
             clearContentDescription = context.getString(R.string.clear),
             title = request.title,
             placeholder = request.hint,
-            message = error,
+            message = if (error != null && errorFor == text) error else null,
             counter = null,
             dismissAction = com.github.kr328.clash.design.ui.couiSecondaryAction(context.getString(R.string.cancel), onDismiss),
-            material = com.itos.coui.dialog.CouiDialogDefaults.material(com.itos.coui.theme.CouiTheme.isDark),
-            backdrop = com.itos.coui.backdrop.rememberCouiBackdrop(),
+            material = dialogWindow.material,
+            backdrop = dialogWindow.backdrop,
         )
     }
 

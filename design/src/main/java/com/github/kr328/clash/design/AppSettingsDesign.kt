@@ -465,12 +465,15 @@ private fun AppSettingsScreen(
             }
             }
         }
+        val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
 
         if (state.darkModeMenu) {
             CouiDialog(
                 onDismissRequest = onDarkModeDismiss,
                 confirmAction = com.github.kr328.clash.design.ui.couiPrimaryAction(context.getString(R.string.cancel), onDarkModeDismiss),
                 title = context.getString(R.string.dark_mode),
+                material = dialogWindow.material,
+                backdrop = dialogWindow.backdrop,
             ) {
                 Column {
                     DarkModeOption(R.string.follow_system_android_10, state.darkMode == DarkMode.Auto) {

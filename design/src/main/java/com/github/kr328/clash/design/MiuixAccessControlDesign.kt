@@ -26,6 +26,7 @@ import androidx.core.graphics.drawable.toBitmap
 import com.github.kr328.clash.design.model.AppInfo
 import com.github.kr328.clash.design.model.AppInfoSort
 import com.github.kr328.clash.design.store.UiStore
+import com.github.kr328.clash.design.ui.rememberMiuixIcon
 import com.github.kr328.clash.design.ui.MiuixCircleIconButton
 import com.github.kr328.clash.design.ui.MiuixSecondaryTopBar
 import com.github.kr328.clash.design.ui.isCouiDarkTheme
@@ -37,11 +38,11 @@ import top.yukonga.miuix.kmp.basic.InputField
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Switch
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.Close
-import top.yukonga.miuix.kmp.icon.basic.Search
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Search
 import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
-import top.yukonga.miuix.kmp.icon.extended.More
+import top.yukonga.miuix.kmp.icon.symbol.More
 import top.yukonga.miuix.kmp.menu.OverlayIconDropdownMenu
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeController
@@ -95,7 +96,7 @@ internal fun MiuixAccessControlScreen(
                     onClick = { if (searchOpen) onSearchClose() else onSearchOpen() },
                     content = {
                         Image(
-                            imageVector = MiuixIcons.Basic.Search,
+                            imageVector = rememberMiuixIcon(MiuixIcons.Symbol.Search),
                             contentDescription = null,
                             colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onSurface),
                         )
@@ -111,7 +112,7 @@ internal fun MiuixAccessControlScreen(
                     ),
                 ) {
                     Image(
-                        imageVector = MiuixIcons.More,
+                        imageVector = rememberMiuixIcon(MiuixIcons.Symbol.More),
                         contentDescription = null,
                         colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onSurface),
                         modifier = Modifier.glassPopupAnchorContent(moreAnchor),
@@ -133,7 +134,7 @@ internal fun MiuixAccessControlScreen(
                     ),
                     anchorContent = {
                         Image(
-                            imageVector = MiuixIcons.More,
+                            imageVector = rememberMiuixIcon(MiuixIcons.Symbol.More),
                             contentDescription = null,
                         )
                     },

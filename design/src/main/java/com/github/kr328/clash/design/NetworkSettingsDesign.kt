@@ -424,12 +424,15 @@ private fun NetworkSettingsScreen(
             }
             }
         }
+        val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
 
         when (state.menu) {
             NetworkSettingsDesign.MenuKind.TunStack -> CouiDialog(
                 onDismissRequest = onMenuDismiss,
                 confirmAction = com.github.kr328.clash.design.ui.couiPrimaryAction(context.getString(R.string.cancel), onMenuDismiss),
                 title = context.getString(R.string.tun_stack_mode),
+                material = dialogWindow.material,
+                backdrop = dialogWindow.backdrop,
             ) {
                 Column {
                     OptionRow(R.string.tun_stack_system, state.tunStack == "system") { onTunStack("system") }
@@ -446,6 +449,8 @@ private fun NetworkSettingsScreen(
                 onDismissRequest = onMenuDismiss,
                 confirmAction = com.github.kr328.clash.design.ui.couiPrimaryAction(context.getString(R.string.cancel), onMenuDismiss),
                 title = context.getString(R.string.access_control_mode),
+                material = dialogWindow.material,
+                backdrop = dialogWindow.backdrop,
             ) {
                 Column {
                     OptionRow(R.string.allow_all_apps, state.accessControlMode == AccessControlMode.AcceptAll) {

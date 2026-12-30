@@ -498,11 +498,14 @@ private fun AccessControlMenuDialog(
 ) {
     val context = LocalContext.current
     val colors = CouiPageDefaults.themeColors()
+    val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
 
     CouiDialog(
         onDismissRequest = onDismiss,
         confirmAction = com.github.kr328.clash.design.ui.couiPrimaryAction(context.getString(R.string.close), onDismiss),
         title = context.getString(R.string.access_control),
+        material = dialogWindow.material,
+        backdrop = dialogWindow.backdrop,
     ) {
         Column {
             MenuItemRow(context.getString(R.string.select_all)) { onRequest(AccessControlDesign.Request.SelectAll); onDismiss() }

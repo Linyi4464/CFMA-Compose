@@ -72,6 +72,30 @@ internal fun MiuixPropertiesScreen(
         MiuixSecondaryPageScaffold(
             title = context.getString(R.string.properties),
             onBack = onBack,
+            dialogs = { _ ->
+                editRequest?.let { request ->
+                    MiuixInputDialog(
+                        title = request.title,
+                        initial = request.initial,
+                        hint = request.hint,
+                        error = null,
+                        validator = { value ->
+                            if (request.validator(value)) null else request.errorText
+                        },
+                        onDismiss = onEditDismiss,
+                        onConfirm = { onEditApply(request, it) },
+                    )
+                }
+
+                if (exitPrompt) {
+                    MiuixConfirmDialog(
+                        title = context.getString(R.string.exit_without_save),
+                        message = context.getString(R.string.exit_without_save_warning),
+                        onConfirm = { onExitAnswer(true) },
+                        onDismiss = { onExitAnswer(false) },
+                    )
+                }
+            },
         ) { _, padding ->
             Column(
                 Modifier
@@ -152,29 +176,6 @@ internal fun MiuixPropertiesScreen(
                     message = progressText ?: context.getString(R.string.initializing),
                 )
             }
-        }
-
-        editRequest?.let { request ->
-            MiuixInputDialog(
-                title = request.title,
-                initial = request.initial,
-                hint = request.hint,
-                error = null,
-                validator = { value ->
-                    if (request.validator(value)) null else request.errorText
-                },
-                onDismiss = onEditDismiss,
-                onConfirm = { onEditApply(request, it) },
-            )
-        }
-
-        if (exitPrompt) {
-            MiuixConfirmDialog(
-                title = context.getString(R.string.exit_without_save),
-                message = context.getString(R.string.exit_without_save_warning),
-                onConfirm = { onExitAnswer(true) },
-                onDismiss = { onExitAnswer(false) },
-            )
         }
     }
 }

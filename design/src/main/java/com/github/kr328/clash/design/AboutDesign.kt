@@ -1,8 +1,8 @@
 package com.github.kr328.clash.design
 
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
-import top.yukonga.miuix.kmp.icon.extended.Link
+import top.yukonga.miuix.kmp.icon.symbol.Back
+import top.yukonga.miuix.kmp.icon.symbol.Link
 import android.content.Context
 import android.view.View
 import android.view.ViewGroup
@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.github.kr328.clash.design.ui.rememberMiuixIcon
 import com.github.kr328.clash.design.ui.CouiTopBarActions
 import com.github.kr328.clash.design.ui.couiStatusBarTop
 import com.github.kr328.clash.design.ui.isCouiDarkTheme
@@ -380,7 +381,7 @@ private fun MiuixAboutLink(
         summary = url,
         startAction = {
             Image(
-                imageVector = top.yukonga.miuix.kmp.icon.MiuixIcons.Link,
+                imageVector = rememberMiuixIcon(MiuixIcons.Symbol.Link),
                 contentDescription = null,
                 colorFilter = ColorFilter.tint(
                     top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onSurface

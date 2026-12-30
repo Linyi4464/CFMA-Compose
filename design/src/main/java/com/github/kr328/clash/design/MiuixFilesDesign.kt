@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.github.kr328.clash.design.ui.rememberMiuixIcon
 import com.github.kr328.clash.design.ui.MiuixCircleIconButton
 import com.github.kr328.clash.design.ui.MiuixInputDialog
 import com.github.kr328.clash.design.ui.MiuixSecondaryPageScaffold
@@ -28,7 +29,7 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.More
+import top.yukonga.miuix.kmp.icon.symbol.More
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeController
 import com.github.kr328.clash.design.model.File
@@ -114,11 +115,30 @@ internal fun MiuixFilesScreen(
                     },
                     anchorContent = {
                         Image(
-                            imageVector = MiuixIcons.More,
+                            imageVector = rememberMiuixIcon(MiuixIcons.Symbol.More),
                             contentDescription = null,
                         )
                     },
                 )
+            },
+            dialogs = { _ ->
+                rename?.let { (initial, _) ->
+                    MiuixInputDialog(
+                        title = context.getString(R.string.file_name),
+                        initial = initial,
+                        hint = context.getString(R.string.file_name),
+                        error = null,
+                        validator = { name ->
+                            if (ValidatorFileName(name)) {
+                                null
+                            } else {
+                                context.getString(R.string.invalid_file_name)
+                            }
+                        },
+                        onDismiss = { onRenameSubmit(null) },
+                        onConfirm = { onRenameSubmit(it) },
+                    )
+                }
             },
         ) { _, padding ->
             LazyColumn(
@@ -172,7 +192,7 @@ internal fun MiuixFilesScreen(
                                         contentAlignment = androidx.compose.ui.Alignment.Center,
                                     ) {
                                         Image(
-                                            imageVector = MiuixIcons.More,
+                                            imageVector = rememberMiuixIcon(MiuixIcons.Symbol.More),
                                             contentDescription = null,
                                             colorFilter = ColorFilter.tint(
                                                 MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -197,20 +217,6 @@ internal fun MiuixFilesScreen(
                     }
                 }
             }
-        }
-
-        rename?.let { (initial, _) ->
-            MiuixInputDialog(
-                title = context.getString(R.string.file_name),
-                initial = initial,
-                hint = context.getString(R.string.file_name),
-                error = null,
-                validator = { name ->
-                    if (ValidatorFileName(name)) null else context.getString(R.string.invalid_file_name)
-                },
-                onDismiss = { onRenameSubmit(null) },
-                onConfirm = { onRenameSubmit(it) },
-            )
         }
     }
 }

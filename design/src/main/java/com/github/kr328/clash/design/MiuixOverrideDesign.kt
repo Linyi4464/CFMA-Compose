@@ -66,6 +66,17 @@ internal fun MiuixOverrideScreen(
                     iconRes = R.drawable.ic_baseline_restore,
                 )
             },
+            dialogs = { _ ->
+                if (resetPrompt) {
+                    MiuixConfirmDialog(
+                        title = context.getString(R.string.reset_override_settings),
+                        message = context.getString(R.string.reset_override_settings_message),
+                        onConfirm = { onResetAnswer(true) },
+                        onDismiss = { onResetAnswer(false) },
+                        destructive = true,
+                    )
+                }
+            },
         ) { backdrop, padding ->
             Column(
                 Modifier
@@ -437,15 +448,6 @@ internal fun MiuixOverrideScreen(
                     }
                 }
             }
-        }
-
-        if (resetPrompt) {
-            MiuixConfirmDialog(
-                title = context.getString(R.string.reset_override_settings),
-                message = context.getString(R.string.reset_override_settings_message),
-                onConfirm = { onResetAnswer(true) },
-                onDismiss = { onResetAnswer(false) },
-            )
         }
     }
 }

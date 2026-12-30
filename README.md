@@ -6,7 +6,7 @@
 - Miuix 侧包含官方 `GlassTopAppBar` 渐变模糊、玻璃下拉菜单、iOS 液态玻璃底栏、Monet 动态取色
 - Material You 侧按 Android 14+ 规范：动态取色、单卡分组 + 背景色缺口分隔、行内锚定弹出菜单，17 个页面全部原生 Material 3
 - 三套界面代码完全隔离（`com.itos.coui` / `top.yukonga.miuix` / `androidx.compose.material3`），切换即时生效
-- 工具链升级：Gradle 9.9.1 / AGP 9.5.1 / Kotlin 2.4.20 / JDK 21 / compileSdk 37
+- 工具链升级：Gradle 9.9.1 / AGP 9.5.1 / Kotlin 2.5.0 / JDK 21 / compileSdk 37 / NDK 29.0.14206865
 - 打包优化：R8 + 原生库压缩，arm64 安装包约 46MB
 
 > 这是**非官方**修改版，与 MetaCubeX 无关。原版请访问上游仓库。
@@ -37,7 +37,7 @@ Feature of [Clash.Meta](https://github.com/MetaCubeX/Clash.Meta)
    git submodule update --init --recursive
    ```
 
-2. Install **OpenJDK 11**, **Android SDK**, **CMake** and **Golang**
+2. Install **OpenJDK 21**, **Android SDK 37** (platform `android-37.0`), **NDK 29.0.14206865**, **CMake** and **Golang**
 
 3. Create `local.properties` in project root with
 
@@ -53,11 +53,10 @@ Feature of [Clash.Meta](https://github.com/MetaCubeX/Clash.Meta)
    # remove application id suffix, or the applicaion id will be 'com.github.metacubex.clash.alpha'
    remove.suffix=true
 
-5. Create `signing.properties` in project root with
+5. Place `release.keystore` in the project root and create `signing.properties` with
 
    ```properties
-   keystore.path=/path/to/keystore/file
-   keystore.password=<key store password>
+   keystore.password=<keystore password>
    key.alias=<key alias>
    key.password=<key password>
    ```
@@ -101,19 +100,30 @@ APP package name is `com.github.metacubex.clash.meta`
 
 ## 构建说明
 
-依赖里用到两个本机发布的快照（不在 Maven Central）：
-
-- `top.yukonga.miuix.kmp:*:0.9.4-…-SNAPSHOT`（含 glass，需从 miuix main 源码构建）
-- `io.github.itoseo:coui:0.1.0-SNAPSHOT`（需从 COUI-Kit 源码构建）
-
-先分别 `publishToMavenLocal`，再构建：
+COUI `17.0.3` 与 Miuix `0.9.5-rc07` 均已发布到 Maven Central，不再需要本机快照或 `publishToMavenLocal`。
 
 ```bash
 ./gradlew :app:assembleAlphaRelease -x downloadGeoFiles
 ```
 
 `downloadGeoFiles` 会联网拉取 geoip/geosite/ASN/BundleMRS 资源；离线时加 `-x downloadGeoFiles` 并自备 `app/src/main/assets` 下的文件。
-签名：在项目根目录放 `release.keystore` + `signing.properties`（格式见 `.github/workflows/build-release.yaml` 注释），**不要提交**。
+签名：在项目根目录放 `release.keystore` + `signing.properties`，两者都已被 `.gitignore` 忽略，**不要提交**。
+
+### GitHub Actions 构建
+
+1. 在 GitHub 仓库 `Settings → Secrets and variables → Actions` 添加：
+   - `SIGNING_KEYSTORE_BASE64`：`release.keystore` 的 Base64 内容
+   - `SIGNING_STORE_PASSWORD`
+   - `SIGNING_KEY_ALIAS`
+   - `SIGNING_KEY_PASSWORD`
+2. 打开 `Actions → Build Pre-Release → Run workflow`。
+3. 构建完成后，在本次运行的 Artifacts 中下载 `cmfa-compose-alpha-release`，或到 Releases 下载 APK。
+
+说明：
+
+- `Build Pre-Release` 会在 push `main` 时自动触发，并更新 `Prerelease-alpha` 预发布；同时上传 Actions Artifact。
+- `Build Debug` 只用于 PR 和手动调试构建，不使用签名密钥，使用 debug 签名。
+- `Build Release` 用于手动发布 Meta 正式版，同样需要上面的签名 Secrets。
 
 ### 关于 Go 内核源码
 

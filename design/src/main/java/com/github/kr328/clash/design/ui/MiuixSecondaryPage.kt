@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -34,13 +35,11 @@ fun MiuixSecondaryPageScaffold(
     bottomContent: (@Composable () -> Unit)? = null,
     searchExpanded: Boolean = false,
     overlay: @Composable (backdrop: Backdrop) -> Unit = {},
+    dialogs: @Composable (backdrop: Backdrop) -> Unit = {},
     content: @Composable (backdrop: Backdrop, padding: PaddingValues) -> Unit,
 ) {
     val surfaceColor = MiuixTheme.colorScheme.surface
-    val backdrop = rememberLayerBackdrop {
-        drawRect(surfaceColor)
-        drawContent()
-    }
+    val backdrop = rememberLayerBackdrop(backgroundColor = surfaceColor)
     val scrollBehavior = MiuixScrollBehavior()
     val pageAlpha by animateFloatAsState(
         targetValue = if (searchExpanded) 0f else 1f,
@@ -62,13 +61,18 @@ fun MiuixSecondaryPageScaffold(
                 )
             },
         ) { padding ->
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .layerBackdrop(backdrop)
-                    .nestedScroll(scrollBehavior.nestedScrollConnection)
-            ) {
-                content(backdrop, padding)
+            CompositionLocalProvider(LocalMiuixPageBackdrop provides backdrop) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .layerBackdrop(backdrop)
+                        .nestedScroll(scrollBehavior.nestedScrollConnection)
+                ) {
+                    content(backdrop, padding)
+                }
+                // GlassDialog 需要 Scaffold 的 MiuixPopupHost；放在内容层之外，
+                // 且不进入 layerBackdrop 采样范围。
+                dialogs(backdrop)
             }
         }
 

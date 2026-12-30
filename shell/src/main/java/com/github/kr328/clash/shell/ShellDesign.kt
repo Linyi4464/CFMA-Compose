@@ -373,7 +373,7 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
                 CouiTab.Settings -> SettingsBody(settingsScroll) { design.request(it) }
             }
             }
-            }
+            val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
 
             state.qrCode?.let { bitmap ->
                 CouiDialog(
@@ -382,6 +382,8 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
                         design.dismissQrCode()
                     }),
                     title = context.getString(R.string.share_qr_code),
+                    material = dialogWindow.material,
+                    backdrop = dialogWindow.backdrop,
                 ) {
                     Box(
                         Modifier
@@ -407,7 +409,10 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
                     ),
                     title = context.getString(R.string.application_name),
                     message = version,
+                    material = dialogWindow.material,
+                    backdrop = dialogWindow.backdrop,
                 )
+            }
             }
         }
     }
@@ -547,49 +552,27 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
 
             Spacer(Modifier.height(18.dp))
 
-            val buttonSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-            val buttonPress = com.itos.coui.motion.rememberCouiPressMotion()
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp)
-                    .clip(CouiPageDefaults.shape)
-                    .background(
-                        if (home.running) androidx.compose.ui.graphics.Color(0xFFE5484D)
-                        else colors.accent
-                    )
-                    .graphicsLayer {
-                        scaleX = 1f + (buttonPress.scale.value - 1f) * 2.2f
-                        scaleY = 1f + (buttonPress.scale.value - 1f) * 2.2f
-                    }
-                    .couiPressMotion(buttonPress, true)
-                    .couiButtonFeedback(
-                        dark = CouiTheme.isDark,
-                        interactionSource = buttonSource,
-                    )
-                    .clickable(
-                        interactionSource = buttonSource,
-                        indication = null,
-                        role = androidx.compose.ui.semantics.Role.Button,
-                        onClick = onToggle,
-                    )
-                    .padding(vertical = 14.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
+            com.itos.coui.button.Button(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onToggle,
+                style = com.itos.coui.button.CouiButtonStyle.Primary,
+                colors = if (home.running) {
+                    com.itos.coui.button.CouiButtonDefaults.primaryColors(androidx.compose.ui.graphics.Color(0xFFE5484D))
+                } else {
+                    com.itos.coui.button.CouiButtonDefaults.primaryColors()
+                },
             ) {
-                Image(
+                com.itos.coui.icon.Icon(
+                    modifier = Modifier.size(20.dp),
                     painter = painterResource(R.drawable.ic_coui_power),
                     contentDescription = null,
-                    colorFilter = ColorFilter.tint(Color.White),
-                    modifier = Modifier.size(20.dp)
                 )
 
                 Spacer(Modifier.width(8.dp))
 
-                BasicText(
+                Text(
                     text = context.getString(if (home.running) R.string.disconnect else R.string.connect),
-                    style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Medium, color = Color.White)
+                    kind = CouiTextKind.Button,
                 )
             }
 
@@ -643,6 +626,7 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
         val deleteTarget = androidx.compose.runtime.remember {
             androidx.compose.runtime.mutableStateOf<Profile?>(null)
         }
+        val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
 
         deleteTarget.value?.let { target ->
             CouiDialog(
@@ -660,6 +644,8 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
                 ),
                 title = context.getString(R.string.delete),
                 message = target.name,
+                material = dialogWindow.material,
+                backdrop = dialogWindow.backdrop,
             )
         }
 
@@ -953,11 +939,14 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
     @Composable
     private fun ProfileMenuDialog(profile: Profile, onAction: (Int) -> Unit, onDismiss: () -> Unit) {
         val context = LocalContext.current
+        val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
 
         CouiDialog(
             onDismissRequest = onDismiss,
             confirmAction = com.github.kr328.clash.design.ui.couiPrimaryAction(context.getString(R.string.close), onDismiss),
             title = profile.name,
+            material = dialogWindow.material,
+            backdrop = dialogWindow.backdrop,
         ) {
             Column {
                 if (profile.imported && profile.type != Profile.Type.File) {

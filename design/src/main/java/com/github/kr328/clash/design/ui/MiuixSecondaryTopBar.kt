@@ -20,7 +20,8 @@ import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
-import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -82,7 +83,7 @@ fun MiuixSecondaryTopBar(
         navigationIcon = {
             MiuixCircleIconButton(onBack) {
                 Image(
-                    imageVector = top.yukonga.miuix.kmp.icon.MiuixIcons.ChevronBackward,
+                    imageVector = rememberMiuixIcon(MiuixIcons.Symbol.ChevronBackward),
                     contentDescription = null,
                     colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onSurface),
                     modifier = Modifier.size(24.dp),

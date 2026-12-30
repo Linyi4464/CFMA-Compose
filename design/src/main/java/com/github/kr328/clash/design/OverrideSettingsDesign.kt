@@ -202,6 +202,7 @@ private fun OverrideScreen(
 
         val backdrop = com.itos.coui.backdrop.rememberCouiBackdrop()
         val statusTop = com.github.kr328.clash.design.ui.couiStatusBarTop()
+        val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
 
         Box(Modifier.fillMaxSize().background(colors.background)) {
             Box(
@@ -625,6 +626,8 @@ private fun OverrideScreen(
                 dismissAction = com.github.kr328.clash.design.ui.couiSecondaryAction(context.getString(R.string.cancel), { onResetAnswer(false) }),
                 title = context.getString(R.string.reset_override_settings),
                 message = context.getString(R.string.reset_override_settings_message),
+                material = dialogWindow.material,
+                backdrop = dialogWindow.backdrop,
             )
         }
     }
@@ -886,11 +889,14 @@ internal fun ChoiceRow(title: String, summary: String, enabled: Boolean = true, 
 internal fun OptionDialog(title: String, options: List<Pair<String, () -> Unit>>, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val colors = CouiPageDefaults.themeColors()
+    val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
 
     CouiDialog(
         onDismissRequest = onDismiss,
         confirmAction = com.github.kr328.clash.design.ui.couiPrimaryAction(context.getString(R.string.cancel), onDismiss),
         title = title,
+        material = dialogWindow.material,
+        backdrop = dialogWindow.backdrop,
     ) {
         Column {
             options.forEachIndexed { index, pair ->
@@ -919,20 +925,17 @@ internal fun EditorDialog(
     onConfirm: (String) -> Unit,
 ) {
     val context = LocalContext.current
-    val colors = CouiPageDefaults.themeColors()
+    val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
 
     if (!multiline) {
-        var textValue by remember(initial) {
-            mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(initial))
-        }
+        val inputState = androidx.compose.foundation.text.input.rememberTextFieldState(initial)
 
         com.itos.coui.dialog.InputDialog(
-            value = textValue,
-            onValueChange = { textValue = it },
+            state = inputState,
             onDismissRequest = onDismiss,
             confirmAction = com.github.kr328.clash.design.ui.couiPrimaryAction(
                 context.getString(R.string.ok),
-                { onConfirm(textValue.text) },
+                { onConfirm(inputState.text.toString()) },
             ),
             clearContentDescription = context.getString(R.string.clear),
             title = title,
@@ -942,8 +945,8 @@ internal fun EditorDialog(
                 context.getString(R.string.cancel),
                 onDismiss,
             ),
-            material = com.itos.coui.dialog.CouiDialogDefaults.material(com.itos.coui.theme.CouiTheme.isDark),
-            backdrop = com.itos.coui.backdrop.rememberCouiBackdrop(),
+            material = dialogWindow.material,
+            backdrop = dialogWindow.backdrop,
         )
         return
     }
@@ -956,26 +959,22 @@ internal fun EditorDialog(
         dismissAction = com.github.kr328.clash.design.ui.couiSecondaryAction(context.getString(R.string.cancel), onDismiss),
         title = title,
         message = error,
+        material = dialogWindow.material,
+        backdrop = dialogWindow.backdrop,
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-            BasicTextField(
+            com.itos.coui.textfield.TextField(
+                modifier = Modifier.fillMaxWidth(),
                 value = value,
                 onValueChange = { value = it },
-                textStyle = TextStyle(fontSize = 15.sp, color = colors.title),
-                cursorBrush = SolidColor(colors.accent),
-                keyboardOptions = KeyboardOptions.Default,
-                maxLines = if (multiline) 12 else 1,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = if (multiline) 140.dp else 44.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(colors.summary.copy(alpha = 0.10f))
-                    .padding(12.dp),
+                placeholder = hint,
+                minLines = 5,
+                maxLines = 12,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    horizontal = 0.dp,
+                    vertical = 12.dp,
+                ),
             )
-            if (hint != null) {
-                Spacer(Modifier.height(6.dp))
-                Text(text = hint, kind = CouiTextKind.ItemSummary, color = colors.summary)
-            }
         }
     }
 }

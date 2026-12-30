@@ -2,7 +2,6 @@ package com.github.kr328.clash.design
 
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import top.yukonga.miuix.kmp.icon.extended.Back
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import android.app.Activity
 import android.content.Context
@@ -171,6 +170,7 @@ private fun LogsScreen(
         val colors = CouiPageDefaults.themeColors()
         val backdrop = rememberCouiBackdrop()
         val statusTop = com.github.kr328.clash.design.ui.couiStatusBarTop()
+        val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
 
         ProvideCouiBackdrop(backdrop) {
             Box(Modifier.fillMaxSize().background(colors.background)) {
@@ -287,6 +287,8 @@ private fun LogsScreen(
                 dismissAction = com.github.kr328.clash.design.ui.couiSecondaryAction(context.getString(R.string.cancel), { onDeleteAnswer(false) }),
                 title = context.getString(R.string.delete_all_logs),
                 message = context.getString(R.string.delete_all_logs_warn),
+                material = dialogWindow.material,
+                backdrop = dialogWindow.backdrop,
             )
         }
     }
@@ -339,6 +341,17 @@ private fun MiuixLogsScreen(
                     iconRes = R.drawable.ic_baseline_clear_all,
                 )
             },
+            dialogs = { _ ->
+                if (deletePrompt) {
+                    com.github.kr328.clash.design.ui.MiuixConfirmDialog(
+                        title = context.getString(R.string.delete_all_logs),
+                        message = context.getString(R.string.delete_all_logs_warn),
+                        onConfirm = { onDeleteAnswer(true) },
+                        onDismiss = { onDeleteAnswer(false) },
+                        destructive = true,
+                    )
+                }
+            },
         ) { _, padding ->
             androidx.compose.foundation.layout.Column(
                 androidx.compose.ui.Modifier
@@ -371,15 +384,6 @@ private fun MiuixLogsScreen(
                     }
                 }
             }
-        }
-
-        if (deletePrompt) {
-            com.github.kr328.clash.design.ui.MiuixConfirmDialog(
-                title = context.getString(R.string.delete_all_logs),
-                message = context.getString(R.string.delete_all_logs_warn),
-                onConfirm = { onDeleteAnswer(true) },
-                onDismiss = { onDeleteAnswer(false) },
-            )
         }
     }
 }

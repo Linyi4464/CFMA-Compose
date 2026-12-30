@@ -405,11 +405,14 @@ private fun FilesScreen(
         onAction: (Int) -> Unit,
     ) {
         val context = LocalContext.current
+        val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
 
         CouiDialog(
             onDismissRequest = onDismiss,
             confirmAction = com.github.kr328.clash.design.ui.couiPrimaryAction(context.getString(R.string.close), onDismiss),
             title = file.name,
+            material = dialogWindow.material,
+            backdrop = dialogWindow.backdrop,
         ) {
             Column {
                 MenuRow(context.getString(R.string.rename), R.drawable.ic_baseline_edit) { onAction(0) }
@@ -458,27 +461,29 @@ private fun FilesScreen(
     @Composable
     private fun RenameDialog(initial: String, onDismiss: () -> Unit, onSubmit: (String?) -> Unit) {
         val context = LocalContext.current
-        var value by remember(initial) { mutableStateOf(TextFieldValue(initial)) }
+        val inputState = androidx.compose.foundation.text.input.rememberTextFieldState(initial)
         var error by remember(initial) { mutableStateOf<String?>(null) }
+        var errorFor by remember(initial) { mutableStateOf("") }
+        val text = inputState.text.toString()
+        val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
 
         InputDialog(
-            value = value,
-            onValueChange = {
-                value = it
-                error = null
-            },
+            state = inputState,
             onDismissRequest = onDismiss,
             confirmAction = com.github.kr328.clash.design.ui.couiPrimaryAction(context.getString(R.string.ok), {
-                if (ValidatorFileName(value.text)) onSubmit(value.text)
-                else error = context.getString(R.string.invalid_file_name)
+                if (ValidatorFileName(text)) onSubmit(text)
+                else {
+                    error = context.getString(R.string.invalid_file_name)
+                    errorFor = text
+                }
             }),
             clearContentDescription = context.getString(R.string.clear),
             title = context.getString(R.string.file_name),
             placeholder = context.getString(R.string.file_name),
-            message = error,
+            message = if (error != null && errorFor == text) error else null,
             dismissAction = com.github.kr328.clash.design.ui.couiSecondaryAction(context.getString(R.string.cancel), { onSubmit(null) }),
-            material = com.itos.coui.dialog.CouiDialogDefaults.material(com.itos.coui.theme.CouiTheme.isDark),
-            backdrop = com.itos.coui.backdrop.rememberCouiBackdrop(),
+            material = dialogWindow.material,
+            backdrop = dialogWindow.backdrop,
         )
     }
 }

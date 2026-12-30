@@ -212,6 +212,7 @@ private fun MetaFeatureScreen(
         val snifferEnabled = configuration.sniffer.enable != false
 
         val backdrop = rememberCouiBackdrop()
+        val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
 
         ProvideCouiBackdrop(backdrop) {
         Box(Modifier.fillMaxSize().background(colors.background)) {
@@ -481,6 +482,8 @@ private fun MetaFeatureScreen(
                 dismissAction = com.github.kr328.clash.design.ui.couiSecondaryAction(context.getString(R.string.cancel), { onResetAnswer(false) }),
                 title = context.getString(R.string.reset_override_settings),
                 message = context.getString(R.string.reset_override_settings_message),
+                material = dialogWindow.material,
+                backdrop = dialogWindow.backdrop,
             )
         }
     }
@@ -503,6 +506,7 @@ private fun SimpleClickRow(title: String, summary: String, onClick: () -> Unit) 
 private fun AgeKeyDialog(hybrid: Boolean, onDismiss: () -> Unit, onCopy: (String, String) -> Unit) {
     val context = LocalContext.current
     val colors = CouiPageDefaults.themeColors()
+    val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
 
     var secret by remember(hybrid) { mutableStateOf("") }
     var public by remember(hybrid) { mutableStateOf("") }
@@ -513,6 +517,8 @@ private fun AgeKeyDialog(hybrid: Boolean, onDismiss: () -> Unit, onCopy: (String
         title = context.getString(
             if (hybrid) R.string.age_key_type_hybrid else R.string.age_key_type_x25519
         ),
+        material = dialogWindow.material,
+        backdrop = dialogWindow.backdrop,
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
             KeyField(context.getString(R.string.age_secret_key), secret) { secret = it }
@@ -542,43 +548,27 @@ private fun AgeKeyDialog(hybrid: Boolean, onDismiss: () -> Unit, onCopy: (String
 
 @Composable
 private fun KeyField(hint: String, value: String, onValueChange: (String) -> Unit) {
-    val colors = CouiPageDefaults.themeColors()
-
-    BasicTextField(
+    com.itos.coui.textfield.TextField(
+        modifier = Modifier.fillMaxWidth(),
         value = value,
         onValueChange = onValueChange,
-        textStyle = TextStyle(fontSize = 14.sp, color = colors.title),
-        cursorBrush = SolidColor(colors.accent),
-        decorationBox = { inner ->
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 44.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(colors.summary.copy(alpha = 0.10f))
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-            ) {
-                if (value.isEmpty()) {
-                    Text(text = hint, kind = CouiTextKind.ItemSummary, color = colors.summary)
-                }
-                inner()
-            }
-        },
+        title = hint,
+        placeholder = hint,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+            horizontal = 0.dp,
+            vertical = 12.dp,
+        ),
     )
 }
 
 @Composable
 private fun DialogActionRow(text: String, onClick: () -> Unit) {
-    val colors = CouiPageDefaults.themeColors()
-
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 12.dp),
+    com.itos.coui.button.Button(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = onClick,
+        style = com.itos.coui.button.CouiButtonStyle.Secondary,
     ) {
-        Text(text = text, kind = CouiTextKind.ItemTitle, color = colors.accent)
+        Text(text = text, kind = CouiTextKind.Button)
     }
 }
 

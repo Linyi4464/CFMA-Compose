@@ -1,7 +1,6 @@
 package com.github.kr328.clash.design
 
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
 import android.app.Activity
 import android.content.Context
 import android.net.Uri

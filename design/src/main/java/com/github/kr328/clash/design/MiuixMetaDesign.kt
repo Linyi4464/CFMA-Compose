@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -47,7 +49,7 @@ import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeController
 
-/** Meta 特性设置的 miuix 版本。 */
+/** Meta 鐗规€ц缃殑 miuix 鐗堟湰銆?*/
 @Composable
 internal fun MiuixMetaFeatureScreen(
     version: Int,
@@ -83,6 +85,26 @@ internal fun MiuixMetaFeatureScreen(
                     tint = MiuixTheme.colorScheme.primary,
                     iconRes = R.drawable.ic_baseline_restore,
                 )
+            },
+            dialogs = { backdrop ->
+                ageHelperHybrid?.let { hybrid ->
+                    MiuixAgeKeyDialog(
+                        hybrid = hybrid,
+                        backdrop = backdrop,
+                        onDismiss = { onEditAgeHelper(null) },
+                        onCopy = onCopy,
+                    )
+                }
+
+                if (resetPrompt) {
+                    MiuixConfirmDialog(
+                        title = context.getString(R.string.reset_override_settings),
+                        message = context.getString(R.string.reset_override_settings_message),
+                        onConfirm = { onResetAnswer(true) },
+                        onDismiss = { onResetAnswer(false) },
+                        destructive = true,
+                    )
+                }
             },
         ) { backdrop, padding ->
             Column(
@@ -315,27 +337,10 @@ internal fun MiuixMetaFeatureScreen(
                 }
             }
         }
-
-        ageHelperHybrid?.let { hybrid ->
-            MiuixAgeKeyDialog(
-                hybrid = hybrid,
-                onDismiss = { onEditAgeHelper(null) },
-                onCopy = onCopy,
-            )
-        }
-
-        if (resetPrompt) {
-            MiuixConfirmDialog(
-                title = context.getString(R.string.reset_override_settings),
-                message = context.getString(R.string.reset_override_settings_message),
-                onConfirm = { onResetAnswer(true) },
-                onDismiss = { onResetAnswer(false) },
-            )
-        }
     }
 }
 
-/** 点击后跳转的行。 */
+/** 鐐瑰嚮鍚庤烦杞殑琛屻€?*/
 @Composable
 internal fun MiuixClickRow(
     title: String,
@@ -351,130 +356,123 @@ internal fun MiuixClickRow(
     )
 }
 
-/** age 密钥生成弹窗（miuix 风格）。 */
+
+/** age key generator dialog (miuix glass style). */
 @Composable
 private fun MiuixAgeKeyDialog(
     hybrid: Boolean,
+    backdrop: Backdrop?,
     onDismiss: () -> Unit,
     onCopy: (String, String) -> Unit,
 ) {
     val context = LocalContext.current
-    var secret by remember(hybrid) { mutableStateOf("") }
-    var public by remember(hybrid) { mutableStateOf("") }
+    val secretState = rememberTextFieldState()
+    val publicState = rememberTextFieldState()
 
-    Dialog(onDismissRequest = onDismiss) {
-        Card(Modifier.fillMaxWidth(), cornerRadius = 24.dp) {
-            Column(Modifier.padding(20.dp)) {
-                Text(
-                    text = context.getString(
-                        if (hybrid) R.string.age_key_type_hybrid else R.string.age_key_type_x25519
-                    ),
-                    fontSize = 18.sp,
-                    color = MiuixTheme.colorScheme.onSurface,
-                )
+    top.yukonga.miuix.kmp.glass.GlassDialog(
+        show = true,
+        onDismissRequest = onDismiss,
+        backdrop = backdrop,
+        title = context.getString(
+            if (hybrid) R.string.age_key_type_hybrid else R.string.age_key_type_x25519
+        ),
+    ) {
+        Column(Modifier.fillMaxWidth()) {
+            top.yukonga.miuix.kmp.glass.GlassTextField(
+                state = secretState,
+                modifier = Modifier.fillMaxWidth(),
+                label = context.getString(R.string.age_secret_key),
+                useLabelAsPlaceholder = true,
+                lineLimits = androidx.compose.foundation.text.input.TextFieldLineLimits.SingleLine,
+            )
 
-                Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
 
-                MiuixKeyField(
-                    hint = context.getString(R.string.age_secret_key),
-                    value = secret,
-                ) { secret = it }
+            top.yukonga.miuix.kmp.glass.GlassTextField(
+                state = publicState,
+                modifier = Modifier.fillMaxWidth(),
+                label = context.getString(R.string.age_public_key),
+                useLabelAsPlaceholder = true,
+                lineLimits = androidx.compose.foundation.text.input.TextFieldLineLimits.SingleLine,
+            )
 
-                Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(12.dp))
 
-                MiuixKeyField(
-                    hint = context.getString(R.string.age_public_key),
-                    value = public,
-                ) { public = it }
-
-                Spacer(Modifier.height(12.dp))
-
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                top.yukonga.miuix.kmp.glass.GlassDialogButton(
+                    onClick = {
+                        val pair = if (hybrid) {
+                            Clash.genHybridKeyPair()
+                        } else {
+                            Clash.genX25519KeyPair()
+                        }
+                        secretState.setTextAndPlaceCursorAtEnd(pair.secretKey)
+                        publicState.setTextAndPlaceCursorAtEnd(pair.publicKey)
+                    },
+                    modifier = Modifier.weight(1f),
                 ) {
-                    TextButton(
+                    Text(
                         text = context.getString(R.string.age_key_generate),
-                        onClick = {
-                            val pair = if (hybrid) Clash.genHybridKeyPair() else Clash.genX25519KeyPair()
-                            secret = pair.secretKey
-                            public = pair.publicKey
-                        },
+                        style = MiuixTheme.textStyles.button,
                     )
-                    TextButton(
+                }
+                top.yukonga.miuix.kmp.glass.GlassDialogButton(
+                    onClick = {
+                        val public = Clash.toPublicKeys(secretState.text.toString())
+                            .firstOrNull()
+                            ?: ""
+                        publicState.setTextAndPlaceCursorAtEnd(public)
+                    },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
                         text = context.getString(R.string.age_key_to_public),
-                        onClick = {
-                            public = Clash.toPublicKeys(secret).firstOrNull() ?: ""
-                        },
+                        style = MiuixTheme.textStyles.button,
                     )
                 }
+            }
 
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    TextButton(
-                        text = context.getString(R.string.age_key_copy) + " " +
-                            context.getString(R.string.age_secret_key),
-                        onClick = { onCopy("age_secret_key", secret) },
-                    )
-                }
+            Spacer(Modifier.height(8.dp))
 
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    TextButton(
-                        text = context.getString(R.string.age_key_copy) + " " +
-                            context.getString(R.string.age_public_key),
-                        onClick = { onCopy("age_public_key", public) },
-                    )
-                }
+            top.yukonga.miuix.kmp.glass.GlassDialogButton(
+                onClick = { onCopy("age_secret_key", secretState.text.toString()) },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = context.getString(R.string.age_key_copy) + " " +
+                        context.getString(R.string.age_secret_key),
+                    style = MiuixTheme.textStyles.button,
+                )
+            }
 
-                Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
 
-                Button(
-                    onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(text = context.getString(R.string.close))
-                }
+            top.yukonga.miuix.kmp.glass.GlassDialogButton(
+                onClick = { onCopy("age_public_key", publicState.text.toString()) },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = context.getString(R.string.age_key_copy) + " " +
+                        context.getString(R.string.age_public_key),
+                    style = MiuixTheme.textStyles.button,
+                )
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            top.yukonga.miuix.kmp.glass.GlassDialogButton(
+                onClick = onDismiss,
+                modifier = Modifier.fillMaxWidth(),
+                role = top.yukonga.miuix.kmp.glass.GlassDialogButtonRole.Primary,
+            ) {
+                Text(
+                    text = context.getString(R.string.close),
+                    style = MiuixTheme.textStyles.button,
+                )
             }
         }
     }
-}
-
-@Composable
-private fun MiuixKeyField(hint: String, value: String, onValueChange: (String) -> Unit) {
-    BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
-        textStyle = TextStyle(
-            fontSize = 14.sp,
-            color = MiuixTheme.colorScheme.onSurface,
-        ),
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 44.dp)
-            .background(
-                MiuixTheme.colorScheme.surfaceContainer,
-                RoundedCornerShape(12.dp),
-            )
-            .padding(horizontal = 12.dp, vertical = 12.dp),
-        decorationBox = { inner ->
-            Box(
-                Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                if (value.isEmpty()) {
-                    Text(
-                        text = hint,
-                        fontSize = 14.sp,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                    )
-                }
-                inner()
-            }
-        },
-    )
 }

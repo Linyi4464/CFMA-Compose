@@ -597,11 +597,14 @@ private fun ProxyMenuDialog(
 ) {
     val context = LocalContext.current
     val colors = CouiPageDefaults.themeColors()
+    val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
 
     CouiDialog(
         onDismissRequest = onDismiss,
         confirmAction = com.github.kr328.clash.design.ui.couiPrimaryAction(context.getString(R.string.close), onDismiss),
         title = context.getString(R.string.proxy),
+        material = dialogWindow.material,
+        backdrop = dialogWindow.backdrop,
     ) {
         Column {
             Item(

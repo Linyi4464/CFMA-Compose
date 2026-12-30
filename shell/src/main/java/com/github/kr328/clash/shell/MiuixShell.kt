@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.github.kr328.clash.design.R
+import com.github.kr328.clash.design.ui.rememberMiuixIcon
 import com.github.kr328.clash.design.ui.CouiTab
 import com.github.kr328.clash.design.ui.currentUiStyle
 import com.github.kr328.clash.design.ui.isCouiDarkTheme
@@ -73,21 +74,21 @@ import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Add
-import top.yukonga.miuix.kmp.icon.extended.Copy
-import top.yukonga.miuix.kmp.icon.extended.Delete
-import top.yukonga.miuix.kmp.icon.extended.Edit
-import top.yukonga.miuix.kmp.icon.extended.File
-import top.yukonga.miuix.kmp.icon.extended.Folder
-import top.yukonga.miuix.kmp.icon.extended.Help
-import top.yukonga.miuix.kmp.icon.extended.Info
-import top.yukonga.miuix.kmp.icon.extended.Link
-import top.yukonga.miuix.kmp.icon.extended.ListView
-import top.yukonga.miuix.kmp.icon.extended.More
-import top.yukonga.miuix.kmp.icon.extended.Refresh
-import top.yukonga.miuix.kmp.icon.extended.Settings
-import top.yukonga.miuix.kmp.icon.extended.Share
-import top.yukonga.miuix.kmp.icon.extended.Tune
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.Copy
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Edit
+import top.yukonga.miuix.kmp.icon.symbol.File
+import top.yukonga.miuix.kmp.icon.symbol.Folder
+import top.yukonga.miuix.kmp.icon.symbol.Help
+import top.yukonga.miuix.kmp.icon.symbol.Info
+import top.yukonga.miuix.kmp.icon.symbol.Link
+import top.yukonga.miuix.kmp.icon.symbol.ListView
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
+import top.yukonga.miuix.kmp.icon.symbol.Settings
+import top.yukonga.miuix.kmp.icon.symbol.Share
+import top.yukonga.miuix.kmp.icon.symbol.Tune
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeController
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
@@ -119,6 +120,10 @@ internal fun MiuixShell(
             val menuShow = remember {
                 androidx.compose.runtime.mutableStateOf(false)
             }
+            // 每次点击 ⋯ 都递增，确保反复点击同一行时也能重新触发弹出
+            val menuOpenTick = remember {
+                androidx.compose.runtime.mutableStateOf(0)
+            }
             val menuAnchor = rememberGlassPopupAnchor()
             val deleteTarget = remember {
                 androidx.compose.runtime.mutableStateOf<Profile?>(null)
@@ -126,10 +131,7 @@ internal fun MiuixShell(
 
             val surfaceColor = MiuixTheme.colorScheme.surface
             val profilesScroll = androidx.compose.foundation.rememberScrollState()
-            val backdrop = rememberLayerBackdrop {
-                drawRect(surfaceColor)
-                drawContent()
-            }
+            val backdrop = rememberLayerBackdrop(backgroundColor = surfaceColor)
 
             Scaffold(
                 modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -160,7 +162,7 @@ internal fun MiuixShell(
                                         onClick = { design.request(ShellDesign.Request.Create) },
                                     ) {
                                         Image(
-                                            imageVector = MiuixIcons.Add,
+                                            imageVector = rememberMiuixIcon(MiuixIcons.Symbol.Add),
                                             contentDescription = null,
                                             colorFilter = ColorFilter.tint(
                                                 MiuixTheme.colorScheme.onSurface
@@ -179,11 +181,11 @@ internal fun MiuixShell(
                             label = context.getString(R.string.home),
                         ),
                         GlassNavigationItem(
-                            icon = MiuixIcons.ListView,
+                            icon = rememberMiuixIcon(MiuixIcons.Symbol.ListView),
                             label = context.getString(R.string.profile),
                         ),
                         GlassNavigationItem(
-                            icon = MiuixIcons.Settings,
+                            icon = rememberMiuixIcon(MiuixIcons.Symbol.Settings),
                             label = context.getString(R.string.settings),
                         ),
                     )
@@ -194,11 +196,11 @@ internal fun MiuixShell(
                             label = context.getString(R.string.home),
                         ),
                         top.yukonga.miuix.kmp.basic.NavigationItem(
-                            icon = MiuixIcons.ListView,
+                            icon = rememberMiuixIcon(MiuixIcons.Symbol.ListView),
                             label = context.getString(R.string.profile),
                         ),
                         top.yukonga.miuix.kmp.basic.NavigationItem(
-                            icon = MiuixIcons.Settings,
+                            icon = rememberMiuixIcon(MiuixIcons.Symbol.Settings),
                             label = context.getString(R.string.settings),
                         ),
                     )
@@ -239,13 +241,13 @@ internal fun MiuixShell(
                                     FloatingNavigationBarItem(
                                         selected = state.tab == CouiTab.Profiles,
                                         onClick = { design.showTab(CouiTab.Profiles) },
-                                        icon = MiuixIcons.ListView,
+                                        icon = rememberMiuixIcon(MiuixIcons.Symbol.ListView),
                                         label = context.getString(R.string.profile),
                                     )
                                     FloatingNavigationBarItem(
                                         selected = state.tab == CouiTab.Settings,
                                         onClick = { design.showTab(CouiTab.Settings) },
-                                        icon = MiuixIcons.Settings,
+                                        icon = rememberMiuixIcon(MiuixIcons.Symbol.Settings),
                                         label = context.getString(R.string.settings),
                                     )
                                 }
@@ -279,13 +281,13 @@ internal fun MiuixShell(
                                 NavigationBarItem(
                                     selected = state.tab == CouiTab.Profiles,
                                     onClick = { design.showTab(CouiTab.Profiles) },
-                                    icon = MiuixIcons.ListView,
+                                    icon = rememberMiuixIcon(MiuixIcons.Symbol.ListView),
                                     label = context.getString(R.string.profile),
                                 )
                                 NavigationBarItem(
                                     selected = state.tab == CouiTab.Settings,
                                     onClick = { design.showTab(CouiTab.Settings) },
-                                    icon = MiuixIcons.Settings,
+                                    icon = rememberMiuixIcon(MiuixIcons.Symbol.Settings),
                                     label = context.getString(R.string.settings),
                                 )
                             }
@@ -310,6 +312,7 @@ internal fun MiuixShell(
                             onOpenMenu = {
                                 menuProfile.value = it
                                 menuShow.value = false
+                                menuOpenTick.value++
                             },
                         )
                         CouiTab.Settings -> MiuixSettingsBody { design.request(it) }
@@ -319,7 +322,7 @@ internal fun MiuixShell(
                 Box(Modifier.fillMaxSize()) {
                     val profile = menuProfile.value
                     // 等待锚点所在行完成布局后再显示菜单，避免菜单从上一行的位置弹出
-                    androidx.compose.runtime.LaunchedEffect(profile) {
+                    androidx.compose.runtime.LaunchedEffect(profile, menuOpenTick.value) {
                         if (profile != null) {
                             androidx.compose.runtime.withFrameNanos { }
                             menuShow.value = true
@@ -383,7 +386,7 @@ internal fun MiuixShell(
                         anchor = menuAnchor,
                         anchorContent = {
                             Image(
-                                imageVector = MiuixIcons.More,
+                                imageVector = rememberMiuixIcon(MiuixIcons.Symbol.More),
                                 contentDescription = null,
                                 modifier = Modifier.size(24.dp),
                             )
@@ -403,47 +406,39 @@ internal fun MiuixShell(
                             design.request(ShellDesign.Request.Delete(target))
                         },
                         onDismiss = { deleteTarget.value = null },
+                        destructive = true,
+                        backdrop = backdrop,
                     )
                 }
 
                 state.qrCode?.let { bitmap ->
-                    androidx.compose.ui.window.Dialog(onDismissRequest = { design.dismissQrCode() }) {
-                        top.yukonga.miuix.kmp.basic.Card(
+                    top.yukonga.miuix.kmp.glass.GlassDialog(
+                        show = true,
+                        onDismissRequest = { design.dismissQrCode() },
+                        backdrop = backdrop,
+                        title = context.getString(R.string.share_qr_code),
+                    ) {
+                        androidx.compose.foundation.layout.Column(
                             Modifier.fillMaxWidth(),
-                            cornerRadius = 28.dp,
+                            horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            androidx.compose.foundation.layout.Column(
-                                Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
+                            Image(
+                                bitmap = bitmap.asImageBitmap(),
+                                contentDescription = null,
+                                modifier = Modifier.size(240.dp),
+                            )
+                            androidx.compose.foundation.layout.Spacer(
+                                Modifier.height(16.dp)
+                            )
+                            top.yukonga.miuix.kmp.glass.GlassDialogButton(
+                                onClick = { design.dismissQrCode() },
+                                modifier = Modifier.fillMaxWidth(),
+                                role = top.yukonga.miuix.kmp.glass.GlassDialogButtonRole.Primary,
                             ) {
                                 top.yukonga.miuix.kmp.basic.Text(
-                                    text = context.getString(R.string.share_qr_code),
-                                    fontSize = 19.sp,
-                                    color = MiuixTheme.colorScheme.onSurface,
+                                    text = context.getString(R.string.close),
+                                    style = MiuixTheme.textStyles.button,
                                 )
-                                androidx.compose.foundation.layout.Spacer(
-                                    Modifier.height(16.dp)
-                                )
-                                Image(
-                                    bitmap = bitmap.asImageBitmap(),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(240.dp),
-                                )
-                                androidx.compose.foundation.layout.Spacer(
-                                    Modifier.height(16.dp)
-                                )
-                                top.yukonga.miuix.kmp.basic.Button(
-                                    onClick = { design.dismissQrCode() },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    colors = top.yukonga.miuix.kmp.basic.ButtonDefaults.buttonColors(
-                                        color = MiuixTheme.colorScheme.primary,
-                                        contentColor = MiuixTheme.colorScheme.onPrimary,
-                                    ),
-                                ) {
-                                    top.yukonga.miuix.kmp.basic.Text(
-                                        text = context.getString(R.string.close)
-                                    )
-                                }
                             }
                         }
                     }
@@ -561,19 +556,19 @@ private fun MiuixHomeBody(
                 summary = home.profileName?.let {
                     context.getString(R.string.format_profile_activated, it)
                 } ?: context.getString(R.string.not_selected),
-                startAction = { RowIcon(MiuixIcons.ListView) },
+                startAction = { RowIcon(rememberMiuixIcon(MiuixIcons.Symbol.ListView)) },
                 onClick = { onRequest(ShellDesign.Request.OpenProxy) },
             )
             BasicComponent(
                 title = context.getString(R.string.proxy),
                 summary = home.mode.ifEmpty { context.getString(R.string.rule_mode) },
-                startAction = { RowIcon(MiuixIcons.Tune) },
+                startAction = { RowIcon(rememberMiuixIcon(MiuixIcons.Symbol.Tune)) },
                 onClick = { onRequest(ShellDesign.Request.OpenProxy) },
             )
             BasicComponent(
                 title = context.getString(R.string.access_control_packages),
                 summary = context.getString(R.string.access_control_packages_summary),
-                startAction = { RowIcon(MiuixIcons.File) },
+                startAction = { RowIcon(rememberMiuixIcon(MiuixIcons.Symbol.File)) },
                 onClick = {
                     onRequest(
                         ShellDesign.Request.OpenSettings(
@@ -585,7 +580,7 @@ private fun MiuixHomeBody(
             if (home.hasProviders) {
                 BasicComponent(
                     title = context.getString(R.string.providers),
-                    startAction = { RowIcon(MiuixIcons.Folder) },
+                    startAction = { RowIcon(rememberMiuixIcon(MiuixIcons.Symbol.Folder)) },
                     onClick = { onRequest(ShellDesign.Request.OpenProviders) },
                 )
             }
@@ -597,7 +592,7 @@ private fun MiuixHomeBody(
             BasicComponent(
                 title = context.getString(R.string.logs),
                 summary = context.getString(R.string.summary_logs),
-                startAction = { RowIcon(MiuixIcons.File) },
+                startAction = { RowIcon(rememberMiuixIcon(MiuixIcons.Symbol.File)) },
                 onClick = {
                     onRequest(
                         ShellDesign.Request.OpenSettings(ShellDesign.Request.SettingsPage.Logs)
@@ -607,13 +602,13 @@ private fun MiuixHomeBody(
             BasicComponent(
                 title = context.getString(R.string.help),
                 summary = context.getString(R.string.summary_help),
-                startAction = { RowIcon(MiuixIcons.Help) },
+                startAction = { RowIcon(rememberMiuixIcon(MiuixIcons.Symbol.Help)) },
                 onClick = { onRequest(ShellDesign.Request.OpenHelp) },
             )
             BasicComponent(
                 title = context.getString(R.string.about),
                 summary = context.getString(R.string.summary_about),
-                startAction = { RowIcon(MiuixIcons.Info) },
+                startAction = { RowIcon(rememberMiuixIcon(MiuixIcons.Symbol.Info)) },
                 onClick = { onRequest(ShellDesign.Request.OpenAbout) },
             )
         }
@@ -710,7 +705,7 @@ private fun MiuixProfilesBody(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Image(
-                                    imageVector = MiuixIcons.More,
+                                    imageVector = rememberMiuixIcon(MiuixIcons.Symbol.More),
                                     contentDescription = null,
                                     colorFilter = ColorFilter.tint(
                                         MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -763,7 +758,7 @@ private fun MiuixSettingsBody(
             BasicComponent(
                 title = context.getString(R.string.app),
                 summary = context.getString(R.string.summary_app),
-                startAction = { RowIcon(MiuixIcons.Settings) },
+                startAction = { RowIcon(rememberMiuixIcon(MiuixIcons.Symbol.Settings)) },
                 onClick = {
                     onRequest(ShellDesign.Request.OpenSettings(ShellDesign.Request.SettingsPage.App))
                 },
@@ -771,7 +766,7 @@ private fun MiuixSettingsBody(
             BasicComponent(
                 title = context.getString(R.string.network),
                 summary = context.getString(R.string.summary_network),
-                startAction = { RowIcon(MiuixIcons.Link) },
+                startAction = { RowIcon(rememberMiuixIcon(MiuixIcons.Symbol.Link)) },
                 onClick = {
                     onRequest(ShellDesign.Request.OpenSettings(ShellDesign.Request.SettingsPage.Network))
                 },
@@ -779,7 +774,7 @@ private fun MiuixSettingsBody(
             BasicComponent(
                 title = context.getString(R.string.override),
                 summary = context.getString(R.string.summary_override),
-                startAction = { RowIcon(MiuixIcons.Tune) },
+                startAction = { RowIcon(rememberMiuixIcon(MiuixIcons.Symbol.Tune)) },
                 onClick = {
                     onRequest(ShellDesign.Request.OpenSettings(ShellDesign.Request.SettingsPage.Override))
                 },
@@ -787,7 +782,7 @@ private fun MiuixSettingsBody(
             BasicComponent(
                 title = context.getString(R.string.meta_features),
                 summary = context.getString(R.string.summary_meta),
-                startAction = { RowIcon(MiuixIcons.Info) },
+                startAction = { RowIcon(rememberMiuixIcon(MiuixIcons.Symbol.Info)) },
                 onClick = {
                     onRequest(
                         ShellDesign.Request.OpenSettings(ShellDesign.Request.SettingsPage.MetaFeature)
@@ -802,7 +797,7 @@ private fun MiuixSettingsBody(
             BasicComponent(
                 title = context.getString(R.string.app_routing),
                 summary = context.getString(R.string.summary_access),
-                startAction = { RowIcon(MiuixIcons.ListView) },
+                startAction = { RowIcon(rememberMiuixIcon(MiuixIcons.Symbol.ListView)) },
                 onClick = {
                     onRequest(
                         ShellDesign.Request.OpenSettings(
@@ -814,7 +809,7 @@ private fun MiuixSettingsBody(
             BasicComponent(
                 title = context.getString(R.string.rule_manage),
                 summary = context.getString(R.string.summary_rule),
-                startAction = { RowIcon(MiuixIcons.Link) },
+                startAction = { RowIcon(rememberMiuixIcon(MiuixIcons.Symbol.Link)) },
                 onClick = {
                     onRequest(
                         ShellDesign.Request.OpenSettings(ShellDesign.Request.SettingsPage.Network)
@@ -829,7 +824,7 @@ private fun MiuixSettingsBody(
             BasicComponent(
                 title = context.getString(R.string.logs),
                 summary = context.getString(R.string.summary_logs),
-                startAction = { RowIcon(MiuixIcons.File) },
+                startAction = { RowIcon(rememberMiuixIcon(MiuixIcons.Symbol.File)) },
                 onClick = {
                     onRequest(
                         ShellDesign.Request.OpenSettings(ShellDesign.Request.SettingsPage.Logs)
@@ -839,13 +834,13 @@ private fun MiuixSettingsBody(
             BasicComponent(
                 title = context.getString(R.string.help),
                 summary = context.getString(R.string.summary_help),
-                startAction = { RowIcon(MiuixIcons.Help) },
+                startAction = { RowIcon(rememberMiuixIcon(MiuixIcons.Symbol.Help)) },
                 onClick = { onRequest(ShellDesign.Request.OpenHelp) },
             )
             BasicComponent(
                 title = context.getString(R.string.about),
                 summary = context.getString(R.string.summary_about),
-                startAction = { RowIcon(MiuixIcons.Info) },
+                startAction = { RowIcon(rememberMiuixIcon(MiuixIcons.Symbol.Info)) },
                 onClick = { onRequest(ShellDesign.Request.OpenAbout) },
             )
         }

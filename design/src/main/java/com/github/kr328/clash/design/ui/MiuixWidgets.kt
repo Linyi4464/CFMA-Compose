@@ -1,6 +1,7 @@
 package com.github.kr328.clash.design.ui
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -17,19 +19,29 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TextField
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.GlassDialog
+import top.yukonga.miuix.kmp.glass.GlassDialogButton
+import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.glass.GlassIconDropdownMenu
-import top.yukonga.miuix.kmp.window.WindowDialog
+import top.yukonga.miuix.kmp.glass.GlassTextField
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+
+/** 当前页面的背景采样，供页面内的 Glass 对话框使用。 */
+val LocalMiuixPageBackdrop = staticCompositionLocalOf<Backdrop?> { null }
 
 /**
- * miuix 输入弹窗：官方 WindowDialog + 官方 TextField + TextButton。
- * 使用官方 WindowDialog（窗口级弹窗，无需 Scaffold PopupHost）。
+ * miuix 输入弹窗：官方 GlassDialog + GlassTextField + GlassDialogButton（柔光玻璃样式）。
+ * 需要在 Miuix Scaffold 内调用（页面骨架已通过 dialogs 槽位提供宿主）。
  */
 @Composable
 fun MiuixInputDialog(
@@ -39,6 +51,7 @@ fun MiuixInputDialog(
     error: String?,
     multiline: Boolean = false,
     validator: ((String) -> String?)? = null,
+    backdrop: Backdrop? = LocalMiuixPageBackdrop.current,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
 ) {
@@ -46,14 +59,15 @@ fun MiuixInputDialog(
     var localError by remember(initial) { mutableStateOf<String?>(null) }
     val shownError = localError ?: error
 
-    WindowDialog(
+    GlassDialog(
         show = true,
+        onDismissRequest = onDismiss,
+        backdrop = backdrop,
         title = title,
         summary = shownError,
-        onDismissRequest = onDismiss,
     ) {
         Column(Modifier.fillMaxWidth()) {
-            TextField(
+            GlassTextField(
                 state = textState,
                 modifier = Modifier.fillMaxWidth(),
                 label = hint ?: "",
@@ -67,15 +81,17 @@ fun MiuixInputDialog(
 
             Spacer(Modifier.height(16.dp))
 
-            Row(Modifier.fillMaxWidth()) {
-                TextButton(
-                    text = "取消",
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                GlassDialogButton(
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f),
-                )
-                Spacer(Modifier.width(16.dp))
-                TextButton(
-                    text = "确定",
+                ) {
+                    Text(text = "取消", style = MiuixTheme.textStyles.button)
+                }
+                GlassDialogButton(
                     onClick = {
                         val value = textState.text.toString()
                         val result = validator?.invoke(value)
@@ -86,40 +102,53 @@ fun MiuixInputDialog(
                         }
                     },
                     modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.textButtonColorsPrimary(),
-                )
+                    role = GlassDialogButtonRole.Primary,
+                ) {
+                    Text(text = "确定", style = MiuixTheme.textStyles.button)
+                }
             }
         }
     }
 }
 
-/** miuix 确认弹窗：官方 WindowDialog。 */
+/** miuix 确认弹窗：官方 GlassDialog + GlassDialogButton。 */
 @Composable
 fun MiuixConfirmDialog(
     title: String,
     message: String?,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    destructive: Boolean = false,
+    backdrop: Backdrop? = LocalMiuixPageBackdrop.current,
 ) {
-    WindowDialog(
+    GlassDialog(
         show = true,
+        onDismissRequest = onDismiss,
+        backdrop = backdrop,
         title = title,
         summary = message,
-        onDismissRequest = onDismiss,
     ) {
-        Row(Modifier.fillMaxWidth()) {
-            TextButton(
-                text = "取消",
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            GlassDialogButton(
                 onClick = onDismiss,
                 modifier = Modifier.weight(1f),
-            )
-            Spacer(Modifier.width(16.dp))
-            TextButton(
-                text = "确定",
+            ) {
+                Text(text = "取消", style = MiuixTheme.textStyles.button)
+            }
+            GlassDialogButton(
                 onClick = onConfirm,
                 modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.textButtonColorsPrimary(),
-            )
+                role = if (destructive) {
+                    GlassDialogButtonRole.Destructive
+                } else {
+                    GlassDialogButtonRole.Primary
+                },
+            ) {
+                Text(text = "确定", style = MiuixTheme.textStyles.button)
+            }
         }
     }
 }
@@ -153,7 +182,7 @@ fun MiuixGlassEntriesHost(
     show: Boolean,
     onDismiss: () -> Unit,
     anchor: top.yukonga.miuix.kmp.glass.GlassPopupAnchor,
-    backdrop: top.yukonga.miuix.kmp.blur.Backdrop?,
+    backdrop: Backdrop?,
     entries: List<top.yukonga.miuix.kmp.basic.DropdownEntry>,
     anchorContent: @Composable (() -> Unit)? = null,
 ) {
@@ -188,7 +217,7 @@ fun MiuixGlassMenuHost(
     show: Boolean,
     onDismiss: () -> Unit,
     anchor: top.yukonga.miuix.kmp.glass.GlassPopupAnchor,
-    backdrop: top.yukonga.miuix.kmp.blur.Backdrop?,
+    backdrop: Backdrop?,
     items: List<String>,
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
@@ -212,29 +241,31 @@ fun MiuixGlassMenuHost(
     )
 }
 
-/** miuix 加载弹窗：官方 WindowDialog + 官方 CircularProgressIndicator（不定进度）。 */
+/** miuix 加载弹窗：官方 GlassDialog + 官方 CircularProgressIndicator（不定进度）。 */
 @Composable
-fun MiuixLoadingDialog(message: String?) {
-    WindowDialog(
+fun MiuixLoadingDialog(
+    message: String?,
+    backdrop: Backdrop? = LocalMiuixPageBackdrop.current,
+) {
+    GlassDialog(
         show = true,
-        onDismissRequest = null,
-        content = {
-            Column(
-                Modifier.fillMaxWidth(),
-                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
-            ) {
-                top.yukonga.miuix.kmp.basic.CircularProgressIndicator(progress = null)
-                if (!message.isNullOrBlank()) {
-                    Spacer(Modifier.height(12.dp))
-                    top.yukonga.miuix.kmp.basic.Text(
-                        text = message,
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                        fontSize = androidx.compose.ui.unit.TextUnit(14f, androidx.compose.ui.unit.TextUnitType.Sp),
-                        color = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                    )
-                }
+        onDismissRequest = {},
+        backdrop = backdrop,
+    ) {
+        Column(
+            Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            CircularProgressIndicator(progress = null)
+            if (!message.isNullOrBlank()) {
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = message,
+                    modifier = Modifier.fillMaxWidth(),
+                    fontSize = 14.sp,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                )
             }
-        },
-    )
+        }
+    }
 }

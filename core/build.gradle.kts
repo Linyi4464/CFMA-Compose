@@ -17,8 +17,21 @@ val localProperties = Properties().apply {
 val goRoot = localProperties.getProperty("go.root") ?: System.getenv("GOROOT") ?: "go"
 val sdkDir = System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT") ?: ""
 val ndkRoot = file(localProperties.getProperty("ndk.dir") ?: "$sdkDir/ndk/29.0.14206865")
-val ndkBin = File(ndkRoot, "toolchains/llvm/prebuilt/windows-x86_64/bin")
-val sysroot = File(ndkRoot, "toolchains/llvm/prebuilt/windows-x86_64/sysroot")
+val hostOs = System.getProperty("os.name").lowercase()
+val isWindows = hostOs.contains("windows")
+val isMac = hostOs.contains("mac") || hostOs.contains("darwin")
+val ndkHostTag = when {
+    isWindows -> "windows-x86_64"
+    isMac -> listOf("darwin-arm64", "darwin-x86_64")
+        .firstOrNull { File(ndkRoot, "toolchains/llvm/prebuilt/$it").exists() }
+        ?: "darwin-x86_64"
+    else -> "linux-x86_64"
+}
+val executableSuffix = if (isWindows) ".exe" else ""
+val compilerSuffix = if (isWindows) ".cmd" else ""
+val goExecutable = if (goRoot == "go") "go" else File(goRoot, "bin/go$executableSuffix").absolutePath
+val ndkBin = File(ndkRoot, "toolchains/llvm/prebuilt/$ndkHostTag/bin")
+val sysroot = File(ndkRoot, "toolchains/llvm/prebuilt/$ndkHostTag/sysroot")
 
 data class GoAbi(
     val abi: String,
@@ -99,9 +112,14 @@ val buildNativeLibraries = tasks.register("buildNativeLibraries") {
         val variantDir = "$flavor${if (buildType == "debug") "Debug" else "Release"}"
         val tags = if (buildType == "debug") "foss,with_gvisor,cmfa,debug" else "foss,with_gvisor,cmfa"
         val baseEnv = System.getenv().toMutableMap()
-        baseEnv["GOROOT"] = goRoot
-        baseEnv["GOPATH"] = localProperties.getProperty("go.path") ?: "$goRoot/../go-home"
-        baseEnv["GOPROXY"] = "https://goproxy.cn,direct"
+        if (goRoot != "go") {
+            baseEnv["GOROOT"] = goRoot
+        }
+        baseEnv["GOPATH"] = localProperties.getProperty("go.path")
+            ?: System.getenv("GOPATH")
+            ?: System.getenv("HOME")?.let { "$it/go" }
+            ?: "$goRoot/../go-home"
+        baseEnv["GOPROXY"] = System.getenv("GOPROXY") ?: "https://proxy.golang.org,direct"
         baseEnv["GOTOOLCHAIN"] = "local"
 
         requestedAbis().forEach { abi ->
@@ -110,7 +128,7 @@ val buildNativeLibraries = tasks.register("buildNativeLibraries") {
 
             runCommand(
                 listOf(
-                    "$goRoot/bin/go.exe", "build", "-buildmode", "c-shared", "-trimpath",
+                    goExecutable, "build", "-buildmode", "c-shared", "-trimpath",
                     "-ldflags", "-s -w",
                     "-o", File(goOut, "libclash.so").absolutePath,
                     "-tags", tags, "cfa/native",
@@ -120,8 +138,8 @@ val buildNativeLibraries = tasks.register("buildNativeLibraries") {
                     "GOOS" to "android",
                     "GOARCH" to abi.goArch,
                     "CGO_ENABLED" to "1",
-                    "CC" to File(ndkBin, "${abi.clangPrefix}-clang.cmd").absolutePath,
-                    "CXX" to File(ndkBin, "${abi.clangPrefix}-clang++.cmd").absolutePath,
+                    "CC" to File(ndkBin, "${abi.clangPrefix}-clang$compilerSuffix").absolutePath,
+                    "CXX" to File(ndkBin, "${abi.clangPrefix}-clang++$compilerSuffix").absolutePath,
                 ) + (abi.goArm?.let { mapOf("GOARM" to it) } ?: emptyMap()),
             )
 
@@ -138,7 +156,7 @@ val buildNativeLibraries = tasks.register("buildNativeLibraries") {
                 "-funwind-tables", "-fstack-protector-strong", "-no-canonical-prefixes",
                 "-D_FORTIFY_SOURCE=2", "-Wformat", "-Werror=format-security",
             )
-            val compiler = File(ndkBin, "${abi.clangPrefix}-clang.cmd").absolutePath
+            val compiler = File(ndkBin, "${abi.clangPrefix}-clang$compilerSuffix").absolutePath
             val sources = listOf("main.c", "jni_helper.c", "bridge_helper.c")
             val objects = sources.map { name ->
                 val obj = File(objDir, "$name.o")

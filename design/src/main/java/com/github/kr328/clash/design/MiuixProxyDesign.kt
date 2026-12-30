@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import com.github.kr328.clash.core.model.Proxy
 import com.github.kr328.clash.core.model.ProxySort
 import com.github.kr328.clash.core.model.TunnelState
+import com.github.kr328.clash.design.ui.rememberMiuixIcon
 import com.github.kr328.clash.design.ui.MiuixCircleIconButton
 import com.github.kr328.clash.design.ui.MiuixGlassEntriesHost
 import com.github.kr328.clash.design.ui.MiuixSecondaryPageScaffold
@@ -46,8 +47,8 @@ import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Refresh
-import top.yukonga.miuix.kmp.icon.extended.Settings
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
+import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeController
 
@@ -102,7 +103,7 @@ internal fun MiuixProxyScreen(
                     ),
                 ) {
                     Image(
-                        imageVector = MiuixIcons.Settings,
+                        imageVector = rememberMiuixIcon(MiuixIcons.Symbol.Settings),
                         contentDescription = null,
                         colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onSurface),
                         modifier = Modifier.glassPopupAnchorContent(anchor),
@@ -283,7 +284,7 @@ internal fun MiuixProxyScreen(
                     },
                     anchorContent = {
                         Image(
-                            imageVector = MiuixIcons.Settings,
+                            imageVector = rememberMiuixIcon(MiuixIcons.Symbol.Settings),
                             contentDescription = null,
                         )
                     },
@@ -294,11 +295,12 @@ internal fun MiuixProxyScreen(
                     Modifier.fillMaxSize(),
                     contentAlignment = Alignment.BottomEnd,
                 ) {
-                    FloatingActionButton(
+                    top.yukonga.miuix.kmp.glass.GlassFloatingActionButton(
                         onClick = { if (!page.urlTesting) onUrlTest() },
                         modifier = Modifier.padding(end = 20.dp, bottom = 28.dp),
-                        // 测速中：按钮变灰，提示正在测速
-                        containerColor = if (page.urlTesting) {
+                        // 测速中：取消背景采样并落到灰色填充，提示正在测速
+                        backdrop = if (page.urlTesting) null else backdrop,
+                        fill = if (page.urlTesting) {
                             MiuixTheme.colorScheme.disabledPrimaryButton
                         } else {
                             MiuixTheme.colorScheme.primary
@@ -319,7 +321,7 @@ internal fun MiuixProxyScreen(
                             )
                         } else {
                             Image(
-                                imageVector = MiuixIcons.Refresh,
+                                imageVector = rememberMiuixIcon(MiuixIcons.Symbol.Refresh),
                                 contentDescription = null,
                                 colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onPrimary),
                                 modifier = Modifier.size(24.dp),
