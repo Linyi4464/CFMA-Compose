@@ -1,4 +1,6 @@
 import java.util.Properties
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 plugins {
     kotlin("android")
@@ -107,6 +109,12 @@ val buildNativeLibraries = tasks.register("buildNativeLibraries") {
     outputs.upToDateWhen { false }
 
     doLast {
+        val versionDate = LocalDate.now().format(DateTimeFormatter.ofPattern("yyMMdd"))
+        val versionTemplate = File(nativeDir, "version.h.in").readText()
+        File(nativeDir, "version.h").writeText(
+            versionTemplate.replace("@GIT_VERSION@", "unknown_nogit_$versionDate")
+        )
+
         val flavor = requestedFlavor()
         val buildType = requestedBuildType()
         val variantDir = "$flavor${if (buildType == "debug") "Debug" else "Release"}"
