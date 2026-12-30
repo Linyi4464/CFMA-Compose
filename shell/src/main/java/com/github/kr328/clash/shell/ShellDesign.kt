@@ -301,6 +301,7 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
             MiuixShell(state, design)
             return
         }
+        val pagerState = rememberShellTabPager(state) { design.showTab(it) }
 
         val homeBehavior = CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(homeScroll)
         val profilesBehavior = CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(profilesScroll)
@@ -359,11 +360,18 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
         ) { padding ->
             val contentPadding = activeBehavior.state.contentPadding(padding, LocalDensity.current)
             com.itos.coui.menu.ProvideCouiMenuBackdrop(isolateContent = false) { windowSource ->
-            Column(Modifier.fillMaxSize().then(windowSource)) {
-            when (state.tab) {
-                CouiTab.Home -> HomeBody(state, homeScroll, contentPadding) { design.request(it) }
-                CouiTab.Profiles -> ProfilesBody(state, design, profilesScroll, contentPadding)
-                CouiTab.Settings -> SettingsBody(settingsScroll, contentPadding) { design.request(it) }
+            Box(Modifier.fillMaxSize().then(windowSource)) {
+            androidx.compose.foundation.pager.HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+                beyondViewportPageCount = CouiTab.entries.size - 1,
+                overscrollEffect = null,
+            ) { page ->
+                when (CouiTab.entries[page]) {
+                    CouiTab.Home -> HomeBody(state, homeScroll, contentPadding) { design.request(it) }
+                    CouiTab.Profiles -> ProfilesBody(state, design, profilesScroll, contentPadding)
+                    CouiTab.Settings -> SettingsBody(settingsScroll, contentPadding) { design.request(it) }
+                }
             }
             }
             val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()

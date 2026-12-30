@@ -63,6 +63,7 @@ internal fun MaterialShell(
     val context = LocalContext.current
     val dark = context.isCouiDarkTheme()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val pagerState = rememberShellTabPager(state) { design.showTab(it) }
 
     val tabTitle = when (state.tab) {
         CouiTab.Home -> context.getString(R.string.home_title)
@@ -132,10 +133,17 @@ internal fun MaterialShell(
                 }
             },
         ) { padding ->
-            when (state.tab) {
-                CouiTab.Home -> MaterialHomeBody(state, padding, design)
-                CouiTab.Profiles -> MaterialProfilesBody(state, padding, design)
-                CouiTab.Settings -> MaterialSettingsBody(padding, design)
+            androidx.compose.foundation.pager.HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+                beyondViewportPageCount = CouiTab.entries.size - 1,
+                overscrollEffect = null,
+            ) { page ->
+                when (CouiTab.entries[page]) {
+                    CouiTab.Home -> MaterialHomeBody(state, padding, design)
+                    CouiTab.Profiles -> MaterialProfilesBody(state, padding, design)
+                    CouiTab.Settings -> MaterialSettingsBody(padding, design)
+                }
             }
         }
 

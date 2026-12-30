@@ -101,6 +101,7 @@ internal fun MiuixShell(
     val context = LocalContext.current
     val dark = context.isCouiDarkTheme()
     val scrollBehavior = MiuixScrollBehavior()
+    val pagerState = rememberShellTabPager(state) { design.showTab(it) }
 
     val navOwner = remember {
         object : androidx.navigationevent.NavigationEventDispatcherOwner {
@@ -322,22 +323,29 @@ internal fun MiuixShell(
                         .fillMaxSize()
                         .layerBackdrop(backdrop)
                 ) {
-                    when (state.tab) {
-                        CouiTab.Home -> MiuixHomeBody(state) { design.request(it) }
-                        CouiTab.Profiles -> MiuixProfilesBody(
-                            state = state,
-                            design = design,
-                            backdrop = backdrop,
-                            menuAnchor = menuAnchor,
-                            menuTarget = menuProfile.value,
-                            scroll = profilesScroll,
-                            onOpenMenu = {
-                                menuProfile.value = it
-                                menuShow.value = false
-                                menuOpenTick.value++
-                            },
-                        )
-                        CouiTab.Settings -> MiuixSettingsBody { design.request(it) }
+                    androidx.compose.foundation.pager.HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier.fillMaxSize(),
+                        beyondViewportPageCount = CouiTab.entries.size - 1,
+                        overscrollEffect = null,
+                    ) { page ->
+                        when (CouiTab.entries[page]) {
+                            CouiTab.Home -> MiuixHomeBody(state) { design.request(it) }
+                            CouiTab.Profiles -> MiuixProfilesBody(
+                                state = state,
+                                design = design,
+                                backdrop = backdrop,
+                                menuAnchor = menuAnchor,
+                                menuTarget = menuProfile.value,
+                                scroll = profilesScroll,
+                                onOpenMenu = {
+                                    menuProfile.value = it
+                                    menuShow.value = false
+                                    menuOpenTick.value++
+                                },
+                            )
+                            CouiTab.Settings -> MiuixSettingsBody { design.request(it) }
+                        }
                     }
                 }
 
