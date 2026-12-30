@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -183,8 +184,15 @@ private fun LogcatScreen(
 
         ProvideCouiBackdrop(backdrop) {
             val statusTop = com.github.kr328.clash.design.ui.couiStatusBarTop()
+            val behavior =
+                com.itos.coui.topappbar.CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(listState)
 
-            Box(Modifier.fillMaxSize().background(colors.background)) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(colors.background)
+                    .nestedScroll(behavior.nestedScrollConnection)
+            ) {
                 Box(
                     Modifier
                         .fillMaxSize()
@@ -197,7 +205,7 @@ private fun LogcatScreen(
                         contentPadding = PaddingValues(
                             start = CouiPageDefaults.horizontalMargin,
                             end = CouiPageDefaults.horizontalMargin,
-                            top = 56.dp + statusTop,
+                            top = 110.dp + statusTop,
                             bottom = 32.dp,
                         ),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -234,20 +242,12 @@ private fun LogcatScreen(
                     }
                 }
 
-                com.github.kr328.clash.design.ui.CouiTopBarActions(
+                com.github.kr328.clash.design.ui.CouiLargeTopBarActions(
                     backdrop = backdrop,
+                    scrollBehavior = behavior,
                     modifier = Modifier.align(Alignment.TopCenter),
                     onBack = onBack,
-                    title = {
-                        BasicText(
-                            text = context.getString(R.string.logcat),
-                            style = TextStyle(
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colors.title,
-                            ),
-                        )
-                    },
+                    title = context.getString(R.string.logcat),
                 ) {
                     if (streaming) {
                         CouiTopBarButton(

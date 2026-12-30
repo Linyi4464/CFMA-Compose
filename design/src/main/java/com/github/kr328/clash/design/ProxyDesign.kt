@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -330,9 +331,16 @@ private fun ProxyScreen(
         val statusTop = com.github.kr328.clash.design.ui.couiStatusBarTop()
         val scroll = androidx.compose.foundation.rememberScrollState()
         val grid = state.columns >= 2
+        val behavior =
+            com.itos.coui.topappbar.CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(scroll)
 
         ProvideCouiBackdrop(backdrop) {
-            Box(Modifier.fillMaxSize().background(colors.background)) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(colors.background)
+                    .nestedScroll(behavior.nestedScrollConnection)
+            ) {
                 Box(
                     Modifier
                         .fillMaxSize()
@@ -344,7 +352,7 @@ private fun ProxyScreen(
                             .fillMaxSize()
                             .verticalScroll(scroll)
                     ) {
-                        Spacer(Modifier.height(56.dp + statusTop))
+                        Spacer(Modifier.height(110.dp + statusTop))
 
                         Row(
                             Modifier
@@ -352,27 +360,14 @@ private fun ProxyScreen(
                                 .padding(horizontal = 16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Column(Modifier.weight(1f)) {
-                                BasicText(
-                                    text = context.getString(R.string.proxy),
-                                    style = TextStyle(
-                                        fontSize = 32.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = colors.title,
-                                    ),
-                                )
-
-                                Spacer(Modifier.height(4.dp))
-
-                                Text(
-                                    text = context.getString(
-                                        R.string.format_nodes_count,
-                                        state.pages.sumOf { it.proxies.size },
-                                    ),
-                                    kind = CouiTextKind.ItemSummary,
-                                    color = colors.summary,
-                                )
-                            }
+                            Text(
+                                text = context.getString(
+                                    R.string.format_nodes_count,
+                                    state.pages.sumOf { it.proxies.size },
+                                ),
+                                kind = CouiTextKind.ItemSummary,
+                                color = colors.summary,
+                            )
                         }
 
                         Spacer(Modifier.height(12.dp))
@@ -474,10 +469,12 @@ private fun ProxyScreen(
                     }
                 }
 
-                CouiTopBarActions(
+                com.github.kr328.clash.design.ui.CouiLargeTopBarActions(
                     backdrop = backdrop,
+                    scrollBehavior = behavior,
                     modifier = Modifier.align(Alignment.TopCenter),
                     onBack = onBack,
+                    title = context.getString(R.string.proxy),
                 ) {
                     CouiMenuTrigger(
                         items = buildList {

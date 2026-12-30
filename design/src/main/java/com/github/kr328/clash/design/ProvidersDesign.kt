@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -171,18 +172,25 @@ private fun ProvidersScreen(
     com.github.kr328.clash.design.ui.CouiAppRoot(dark = context.isCouiDarkTheme()) {
         val colors = CouiPageDefaults.themeColors()
         val backdrop = rememberCouiBackdrop()
+        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+        val behavior =
+            com.itos.coui.topappbar.CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(listState)
 
-        Box(Modifier.fillMaxSize().background(colors.background)) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(colors.background)
+                .nestedScroll(behavior.nestedScrollConnection)
+        ) {
         Box(Modifier.fillMaxSize().couiBackdrop(backdrop).background(colors.background)) {
         Column(Modifier.fillMaxSize()) {
-            Spacer(Modifier.height(56.dp + com.github.kr328.clash.design.ui.couiStatusBarTop()))
-
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     start = CouiPageDefaults.horizontalMargin,
                     end = CouiPageDefaults.horizontalMargin,
-                    top = 56.dp + com.github.kr328.clash.design.ui.couiStatusBarTop(),
+                    top = 110.dp + com.github.kr328.clash.design.ui.couiStatusBarTop(),
                     bottom = 32.dp,
                 ),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -253,20 +261,12 @@ private fun ProvidersScreen(
         }
         }
 
-        CouiTopBarActions(
+        com.github.kr328.clash.design.ui.CouiLargeTopBarActions(
             backdrop = backdrop,
+            scrollBehavior = behavior,
             modifier = Modifier.align(Alignment.TopCenter),
             onBack = onBack,
-            title = {
-                BasicText(
-                    text = context.getString(R.string.providers),
-                    style = TextStyle(
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colors.title,
-                    ),
-                )
-            },
+            title = context.getString(R.string.providers),
         ) {
             CouiTopBarButton(
                 icon = R.drawable.ic_baseline_sync,

@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -267,17 +268,25 @@ private fun NetworkSettingsScreen(
         val colors = CouiPageDefaults.themeColors()
 
         val backdrop = rememberCouiBackdrop()
+        val scroll = rememberScrollState()
+        val behavior =
+            com.itos.coui.topappbar.CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(scroll)
 
         ProvideCouiBackdrop(backdrop) {
-        Box(Modifier.fillMaxSize().background(colors.background)) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(colors.background)
+                .nestedScroll(behavior.nestedScrollConnection)
+        ) {
             Box(Modifier.fillMaxSize().couiBackdrop(backdrop).background(colors.background)) {
             Column(
                 Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scroll)
                     .padding(bottom = 32.dp)
             ) {
-                Spacer(Modifier.height(64.dp + com.github.kr328.clash.design.ui.couiStatusBarTop()))
+                Spacer(Modifier.height(118.dp + com.github.kr328.clash.design.ui.couiStatusBarTop()))
 
                 Group(title = context.getString(R.string.vpn_service_options)) {
                     SwitchRow(
@@ -390,20 +399,12 @@ private fun NetworkSettingsScreen(
             }
             }
 
-            com.github.kr328.clash.design.ui.CouiTopBarActions(
+            com.github.kr328.clash.design.ui.CouiLargeTopBarActions(
                 backdrop = backdrop,
+                scrollBehavior = behavior,
                 modifier = Modifier.align(Alignment.TopCenter),
                 onBack = onBack,
-                title = {
-                    BasicText(
-                        text = context.getString(R.string.network),
-                        style = TextStyle(
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = colors.title,
-                        ),
-                    )
-                },
+                title = context.getString(R.string.network),
             )
             }
         }

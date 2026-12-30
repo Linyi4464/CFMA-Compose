@@ -137,12 +137,12 @@ internal fun MiuixShell(
                 modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
                 topBar = {
                     val barTitle = when (state.tab) {
-                        CouiTab.Home -> context.getString(R.string.home)
+                        CouiTab.Home -> context.getString(R.string.home_title)
                         CouiTab.Profiles -> context.getString(R.string.profile)
                         CouiTab.Settings -> context.getString(R.string.settings)
                     }
                     val barLargeTitle = when (state.tab) {
-                        CouiTab.Home -> context.getString(R.string.application_name)
+                        CouiTab.Home -> context.getString(R.string.home_title)
                         CouiTab.Profiles -> context.getString(R.string.profile)
                         CouiTab.Settings -> context.getString(R.string.settings)
                     }
@@ -156,6 +156,28 @@ internal fun MiuixShell(
                         bandBrush = top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults.bandBrush(surfaceColor),
                         bandOverhang = top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults.BandOverhang,
                         actions = {
+                            if (state.tab == CouiTab.Home) {
+                                TooltipBox(text = context.getString(R.string.settings)) {
+                                    top.yukonga.miuix.kmp.glass.GlassIconButton(
+                                        onClick = {
+                                            design.request(
+                                                ShellDesign.Request.OpenSettings(
+                                                    ShellDesign.Request.SettingsPage.App
+                                                )
+                                            )
+                                        },
+                                    ) {
+                                        Image(
+                                            imageVector = rememberMiuixIcon(MiuixIcons.Symbol.Settings),
+                                            contentDescription = context.getString(R.string.settings),
+                                            colorFilter = ColorFilter.tint(
+                                                MiuixTheme.colorScheme.onSurface
+                                            ),
+                                        )
+                                    }
+                                }
+                            }
+
                             if (state.tab == CouiTab.Profiles) {
                                 TooltipBox(text = context.getString(R.string.new_profile)) {
                                     top.yukonga.miuix.kmp.glass.GlassIconButton(

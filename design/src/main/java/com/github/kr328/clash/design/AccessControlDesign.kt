@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -219,6 +220,9 @@ private fun AccessControlScreen(
     com.github.kr328.clash.design.ui.CouiAppRoot(dark = context.isCouiDarkTheme()) {
         val colors = CouiPageDefaults.themeColors()
         val backdrop = rememberCouiBackdrop()
+        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+        val behavior =
+            com.itos.coui.topappbar.CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(listState)
 
         val visible = if (query.isBlank()) apps else apps.filter {
             it.label.contains(query, ignoreCase = true) || it.packageName.contains(query, ignoreCase = true)
@@ -229,6 +233,7 @@ private fun AccessControlScreen(
                 Modifier
                     .fillMaxSize()
                     .background(colors.background)
+                    .nestedScroll(behavior.nestedScrollConnection)
             ) {
                 Box(
                     Modifier
@@ -237,11 +242,13 @@ private fun AccessControlScreen(
                 ) {
                     Column(Modifier.fillMaxSize()) {
                         LazyColumn(
+                            state = listState,
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(
                                 start = CouiPageDefaults.horizontalMargin,
                                 end = CouiPageDefaults.horizontalMargin,
-                                top = 56.dp + com.github.kr328.clash.design.ui.couiStatusBarTop(),
+                                top = (if (searchOpen) 56.dp else 110.dp) +
+                                    com.github.kr328.clash.design.ui.couiStatusBarTop(),
                                 bottom = 32.dp,
                             ),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -354,6 +361,7 @@ private fun AccessControlScreen(
                     },
                     title = context.getString(R.string.access_control),
                     searchHint = context.getString(R.string.search),
+                    scrollBehavior = behavior,
                 )
             }
 
@@ -372,6 +380,7 @@ private fun AccessControlScreen(
 @Composable
 private fun AccessControlTopBar(
     backdrop: CouiBackdrop,
+    scrollBehavior: com.itos.coui.topappbar.CouiTopAppBarScrollBehavior,
     searchOpen: Boolean,
     query: String,
     onQuery: (String) -> Unit,
@@ -390,6 +399,39 @@ private fun AccessControlTopBar(
     val state = com.itos.coui.topappbar.rememberCouiTopAppBarSearchState(searchOpen)
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     var focusPending by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+
+    if (!searchOpen) {
+        com.github.kr328.clash.design.ui.CouiLargeTopBarActions(
+            backdrop = backdrop,
+            scrollBehavior = scrollBehavior,
+            modifier = Modifier.fillMaxWidth(),
+            onBack = onBack,
+            title = title,
+        ) {
+            com.itos.coui.topappbar.TopAppBarButtonGroup {
+                com.itos.coui.topappbar.TopAppBarSearchButton(
+                    state = state,
+                    style = style,
+                    onClick = {
+                        focusPending = true
+                        onSearchOpen()
+                    },
+                    contentDescription = searchHint,
+                )
+
+                com.github.kr328.clash.design.ui.CouiMenuTrigger(
+                    items = menuItems,
+                    onSelect = onMenuAction,
+                ) { open ->
+                    CouiTopBarButton(
+                        icon = R.drawable.ic_baseline_more_vert,
+                        onClick = open,
+                    )
+                }
+            }
+        }
+        return
+    }
 
     TopAppBarSurface(
         backdrop = backdrop,

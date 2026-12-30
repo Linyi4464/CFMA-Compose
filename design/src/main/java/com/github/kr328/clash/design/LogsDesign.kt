@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -171,9 +172,17 @@ private fun LogsScreen(
         val backdrop = rememberCouiBackdrop()
         val statusTop = com.github.kr328.clash.design.ui.couiStatusBarTop()
         val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
+        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+        val behavior =
+            com.itos.coui.topappbar.CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(listState)
 
         ProvideCouiBackdrop(backdrop) {
-            Box(Modifier.fillMaxSize().background(colors.background)) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(colors.background)
+                    .nestedScroll(behavior.nestedScrollConnection)
+            ) {
                 Box(
                     Modifier
                         .fillMaxSize()
@@ -181,11 +190,12 @@ private fun LogsScreen(
                         .background(colors.background)
                 ) {
                     LazyColumn(
+                        state = listState,
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(
                             start = CouiPageDefaults.horizontalMargin,
                             end = CouiPageDefaults.horizontalMargin,
-                            top = 56.dp + statusTop,
+                            top = 110.dp + statusTop,
                             bottom = 32.dp,
                         ),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -234,20 +244,12 @@ private fun LogsScreen(
                     }
                 }
 
-                com.github.kr328.clash.design.ui.CouiTopBarActions(
+                com.github.kr328.clash.design.ui.CouiLargeTopBarActions(
                     backdrop = backdrop,
+                    scrollBehavior = behavior,
                     modifier = Modifier.align(Alignment.TopCenter),
                     onBack = onBack,
-                    title = {
-                        BasicText(
-                            text = context.getString(R.string.logs),
-                            style = TextStyle(
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colors.title,
-                            ),
-                        )
-                    },
+                    title = context.getString(R.string.logs),
                 ) {
                     CouiTopBarButton(
                         icon = R.drawable.ic_baseline_assignment,

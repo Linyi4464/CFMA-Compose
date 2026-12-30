@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -203,8 +204,16 @@ private fun OverrideScreen(
         val backdrop = com.itos.coui.backdrop.rememberCouiBackdrop()
         val statusTop = com.github.kr328.clash.design.ui.couiStatusBarTop()
         val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
+        val scroll = rememberScrollState()
+        val behavior =
+            com.itos.coui.topappbar.CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(scroll)
 
-        Box(Modifier.fillMaxSize().background(colors.background)) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(colors.background)
+                .nestedScroll(behavior.nestedScrollConnection)
+        ) {
             Box(
                 Modifier
                     .fillMaxSize()
@@ -214,10 +223,10 @@ private fun OverrideScreen(
             Column(
                 Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scroll)
                     .padding(bottom = 48.dp)
             ) {
-                Spacer(Modifier.height(56.dp + statusTop))
+                Spacer(Modifier.height(110.dp + statusTop))
 
                 Group(title = context.getString(R.string.general)) {
                     PortRow(R.string.http_port, configuration.httpPort) {
@@ -581,20 +590,12 @@ private fun OverrideScreen(
             }
             }
 
-            CouiTopBarActions(
+            com.github.kr328.clash.design.ui.CouiLargeTopBarActions(
                 backdrop = backdrop,
+                scrollBehavior = behavior,
                 modifier = Modifier.align(Alignment.TopCenter),
                 onBack = onBack,
-                title = {
-                    androidx.compose.foundation.text.BasicText(
-                        text = context.getString(R.string.override),
-                        style = TextStyle(
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = colors.title,
-                        ),
-                    )
-                },
+                title = context.getString(R.string.override),
             ) {
                 CouiTopBarButton(
                     icon = R.drawable.ic_baseline_restore,

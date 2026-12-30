@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -266,8 +267,16 @@ private fun FilesScreen(
         val colors = CouiPageDefaults.themeColors()
         val backdrop = com.itos.coui.backdrop.rememberCouiBackdrop()
         val statusTop = com.github.kr328.clash.design.ui.couiStatusBarTop()
+        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+        val behavior =
+            com.itos.coui.topappbar.CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(listState)
 
-        Box(Modifier.fillMaxSize().background(colors.background)) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(colors.background)
+                .nestedScroll(behavior.nestedScrollConnection)
+        ) {
             Box(
                 Modifier
                     .fillMaxSize()
@@ -275,11 +284,12 @@ private fun FilesScreen(
                     .background(colors.background)
             ) {
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
                         start = CouiPageDefaults.horizontalMargin,
                         end = CouiPageDefaults.horizontalMargin,
-                        top = 56.dp + statusTop,
+                        top = 110.dp + statusTop,
                         bottom = 32.dp,
                     ),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -358,20 +368,12 @@ private fun FilesScreen(
                 }
             }
 
-            com.github.kr328.clash.design.ui.CouiTopBarActions(
+            com.github.kr328.clash.design.ui.CouiLargeTopBarActions(
                 backdrop = backdrop,
+                scrollBehavior = behavior,
                 modifier = Modifier.align(Alignment.TopCenter),
                 onBack = onBack,
-                title = {
-                    androidx.compose.foundation.text.BasicText(
-                        text = context.getString(R.string.files),
-                        style = androidx.compose.ui.text.TextStyle(
-                            fontSize = 20.sp,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                            color = colors.title,
-                        ),
-                    )
-                },
+                title = context.getString(R.string.files),
             ) {
                 com.github.kr328.clash.design.ui.CouiTopBarButton(
                     icon = R.drawable.ic_baseline_add,

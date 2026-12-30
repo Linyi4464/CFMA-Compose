@@ -65,7 +65,7 @@ internal fun MaterialShell(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     val tabTitle = when (state.tab) {
-        CouiTab.Home -> context.getString(R.string.application_name)
+        CouiTab.Home -> context.getString(R.string.home_title)
         CouiTab.Profiles -> context.getString(R.string.profile)
         CouiTab.Settings -> context.getString(R.string.settings)
     }
