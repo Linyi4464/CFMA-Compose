@@ -264,7 +264,7 @@ private fun MiuixNewProfileScreen(
                     cornerRadius = 20.dp,
                 ) {
                     state.providers.forEach { provider ->
-                        top.yukonga.miuix.kmp.basic.BasicComponent(
+                        top.yukonga.miuix.kmp.preference.ArrowPreference(
                             title = provider.summary,
                             startAction = {
                                 androidx.compose.foundation.Image(
@@ -278,20 +278,6 @@ private fun MiuixNewProfileScreen(
                                     modifier = androidx.compose.ui.Modifier.size(22.dp),
                                 )
                             },
-                            endActions = if (provider is ProfileProvider.External) {
-                                {
-                                    androidx.compose.foundation.Image(
-                                        painter = androidx.compose.ui.res.painterResource(
-                                            R.drawable.ic_coui_chevron
-                                        ),
-                                        contentDescription = null,
-                                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(
-                                            top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                        ),
-                                        modifier = androidx.compose.ui.Modifier.size(16.dp),
-                                    )
-                                }
-                            } else null,
                             onClick = {
                                 if (provider is ProfileProvider.External) onDetail(provider)
                                 else onCreate(provider)

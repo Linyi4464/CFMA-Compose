@@ -312,9 +312,7 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
             overlay = { backdrop ->
                 CouiTopBarActions(
                     backdrop = backdrop,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .systemBarsPadding(),
+                    modifier = Modifier.align(Alignment.TopCenter),
                     title = {
                         val baseSize = 30f
                         val target = when (state.tab) {

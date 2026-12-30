@@ -431,27 +431,11 @@ private fun AppSettingsScreen(
             }
             }
 
-            val statusTop = com.github.kr328.clash.design.ui.couiStatusBarTop()
-
-    TopAppBarSurface(
+            com.github.kr328.clash.design.ui.CouiTopBarActions(
                 backdrop = backdrop,
                 modifier = Modifier.align(Alignment.TopCenter),
-                topExtension = { statusTop },
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .statusBarsPadding()
-                        .height(56.dp)
-                        .padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    CouiTopBarButton(
-                        icon = R.drawable.ic_baseline_arrow_back,
-                        iconSize = 22.dp,
-                        onClick = onBack,
-                    )
-
+                onBack = onBack,
+                title = {
                     BasicText(
                         text = context.getString(R.string.app),
                         style = TextStyle(
@@ -459,10 +443,9 @@ private fun AppSettingsScreen(
                             fontWeight = FontWeight.SemiBold,
                             color = colors.title,
                         ),
-                        modifier = Modifier.weight(1f).padding(start = 6.dp),
                     )
-                }
-            }
+                },
+            )
             }
         }
         val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()

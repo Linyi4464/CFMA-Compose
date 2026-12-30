@@ -234,27 +234,11 @@ private fun LogcatScreen(
                     }
                 }
 
-                TopAppBarSurface(
+                com.github.kr328.clash.design.ui.CouiTopBarActions(
                     backdrop = backdrop,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .fillMaxWidth(),
-                    topExtension = { statusTop },
-                ) {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .statusBarsPadding()
-                            .height(56.dp)
-                            .padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        CouiTopBarButton(
-                            icon = R.drawable.ic_baseline_arrow_back,
-                            iconSize = 22.dp,
-                            onClick = onBack,
-                        )
-
+                    modifier = Modifier.align(Alignment.TopCenter),
+                    onBack = onBack,
+                    title = {
                         BasicText(
                             text = context.getString(R.string.logcat),
                             style = TextStyle(
@@ -262,28 +246,27 @@ private fun LogcatScreen(
                                 fontWeight = FontWeight.SemiBold,
                                 color = colors.title,
                             ),
-                            modifier = Modifier.weight(1f).padding(start = 6.dp),
                         )
-
-                        if (streaming) {
-                            CouiTopBarButton(
-                                icon = R.drawable.ic_baseline_stop,
-                                onClick = onStop,
-                                tint = androidx.compose.ui.graphics.Color(0xFFE5484D),
-                            )
-                        }
-
+                    },
+                ) {
+                    if (streaming) {
                         CouiTopBarButton(
-                            icon = R.drawable.ic_baseline_delete,
-                            onClick = onDelete,
-                        )
-
-                        CouiTopBarButton(
-                            icon = R.drawable.ic_baseline_publish,
-                            onClick = onExport,
-                            tint = colors.accent,
+                            icon = R.drawable.ic_baseline_stop,
+                            onClick = onStop,
+                            tint = androidx.compose.ui.graphics.Color(0xFFE5484D),
                         )
                     }
+
+                    CouiTopBarButton(
+                        icon = R.drawable.ic_baseline_delete,
+                        onClick = onDelete,
+                    )
+
+                    CouiTopBarButton(
+                        icon = R.drawable.ic_baseline_publish,
+                        onClick = onExport,
+                        tint = colors.accent,
+                    )
                 }
             }
         }

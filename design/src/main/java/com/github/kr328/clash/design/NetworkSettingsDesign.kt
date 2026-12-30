@@ -390,27 +390,11 @@ private fun NetworkSettingsScreen(
             }
             }
 
-            val statusTop = com.github.kr328.clash.design.ui.couiStatusBarTop()
-
-    TopAppBarSurface(
+            com.github.kr328.clash.design.ui.CouiTopBarActions(
                 backdrop = backdrop,
                 modifier = Modifier.align(Alignment.TopCenter),
-                topExtension = { statusTop },
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .statusBarsPadding()
-                        .height(56.dp)
-                        .padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    CouiTopBarButton(
-                        icon = R.drawable.ic_baseline_arrow_back,
-                        iconSize = 22.dp,
-                        onClick = onBack,
-                    )
-
+                onBack = onBack,
+                title = {
                     BasicText(
                         text = context.getString(R.string.network),
                         style = TextStyle(
@@ -418,10 +402,9 @@ private fun NetworkSettingsScreen(
                             fontWeight = FontWeight.SemiBold,
                             color = colors.title,
                         ),
-                        modifier = Modifier.weight(1f).padding(start = 6.dp),
                     )
-                }
-            }
+                },
+            )
             }
         }
         val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
@@ -691,7 +674,7 @@ private fun MiuixNetworkSettingsScreen(
                     ) { index ->
                         onAccessControl(accessItems[index].first)
                     }
-                    top.yukonga.miuix.kmp.basic.BasicComponent(
+                    top.yukonga.miuix.kmp.preference.ArrowPreference(
                         title = context.getString(R.string.access_control_packages),
                         summary = context.getString(R.string.access_control_packages_summary),
                         onClick = onAccessControlList,

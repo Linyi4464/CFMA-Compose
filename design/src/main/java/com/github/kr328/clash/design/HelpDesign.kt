@@ -253,7 +253,7 @@ private fun MiuixHelpScreen(onBack: () -> Unit, openLink: (Uri) -> Unit) {
 @Composable
 private fun MiuixHelpLink(labelRes: Int, urlRes: Int, openLink: (Uri) -> Unit) {
     val context = LocalContext.current
-    top.yukonga.miuix.kmp.basic.BasicComponent(
+    top.yukonga.miuix.kmp.preference.ArrowPreference(
         title = context.getString(labelRes),
         summary = context.getString(urlRes),
         onClick = { openLink(Uri.parse(context.getString(urlRes))) },

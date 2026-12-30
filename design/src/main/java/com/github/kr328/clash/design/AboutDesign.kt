@@ -376,7 +376,7 @@ private fun MiuixAboutLink(
     url: String,
     onClick: () -> Unit,
 ) {
-    top.yukonga.miuix.kmp.basic.BasicComponent(
+    top.yukonga.miuix.kmp.preference.ArrowPreference(
         title = title,
         summary = url,
         startAction = {

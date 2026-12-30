@@ -234,27 +234,11 @@ private fun LogsScreen(
                     }
                 }
 
-                TopAppBarSurface(
+                com.github.kr328.clash.design.ui.CouiTopBarActions(
                     backdrop = backdrop,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .fillMaxWidth(),
-                    topExtension = { statusTop },
-                ) {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .statusBarsPadding()
-                            .height(56.dp)
-                            .padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        CouiTopBarButton(
-                            icon = R.drawable.ic_baseline_arrow_back,
-                            onClick = onBack,
-                            iconSize = 22.dp,
-                        )
-
+                    modifier = Modifier.align(Alignment.TopCenter),
+                    onBack = onBack,
+                    title = {
                         BasicText(
                             text = context.getString(R.string.logs),
                             style = TextStyle(
@@ -262,20 +246,19 @@ private fun LogsScreen(
                                 fontWeight = FontWeight.SemiBold,
                                 color = colors.title,
                             ),
-                            modifier = Modifier.weight(1f).padding(start = 4.dp),
                         )
+                    },
+                ) {
+                    CouiTopBarButton(
+                        icon = R.drawable.ic_baseline_assignment,
+                        onClick = onStartLogcat,
+                        tint = colors.accent,
+                    )
 
-                        CouiTopBarButton(
-                            icon = R.drawable.ic_baseline_assignment,
-                            onClick = onStartLogcat,
-                            tint = colors.accent,
-                        )
-
-                        CouiTopBarButton(
-                            icon = R.drawable.ic_baseline_clear_all,
-                            onClick = onDeleteAll,
-                        )
-                    }
+                    CouiTopBarButton(
+                        icon = R.drawable.ic_baseline_clear_all,
+                        onClick = onDeleteAll,
+                    )
                 }
             }
         }
@@ -375,7 +358,7 @@ private fun MiuixLogsScreen(
                         cornerRadius = 20.dp,
                     ) {
                         logs.forEach { file ->
-                            top.yukonga.miuix.kmp.basic.BasicComponent(
+                            top.yukonga.miuix.kmp.preference.ArrowPreference(
                                 title = file.fileName,
                                 summary = file.date.toString(),
                                 onClick = { onOpen(file) },
