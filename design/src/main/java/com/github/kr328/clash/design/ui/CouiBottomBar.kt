@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -43,6 +44,7 @@ import com.itos.coui.backdrop.rememberCouiBackdrop
 import com.itos.coui.navigation.CouiNavigationItem
 import com.itos.coui.navigation.NavigationBar
 import com.itos.coui.theme.CouiTheme
+import com.itos.coui.layout.Scaffold
 
 /** 悬浮底栏的三个板块。 */
 enum class CouiTab(val titleRes: Int, val iconRes: Int) {
@@ -51,23 +53,44 @@ enum class CouiTab(val titleRes: Int, val iconRes: Int) {
     Settings(R.string.settings, R.drawable.ic_baseline_settings),
 }
 
-/**
- * 页面骨架：内容铺满，底栏悬浮。
- *
- * [BuildConfig.COUII_NAV_BAR] 打开时使用 COUI 官方 NavigationBar（带 backdrop 模糊取样），
- * 关闭时使用等效排版的纯 Compose 版本（部分机型上 COUI 的模糊会把进程带崩）。
- */
+/** 页面骨架：使用 COUI 官方 Scaffold 承载顶栏与底部导航栏。 */
 @RequiresApi(34)
 @Composable
 fun CouiScaffold(
     selected: CouiTab,
     onSelect: (CouiTab) -> Unit,
-    animating: Boolean = false,
-    overlay: @Composable BoxScope.(CouiBackdrop) -> Unit = {},
-    content: @Composable BoxScope.() -> Unit,
+    modifier: Modifier = Modifier,
+    topBar: @Composable () -> Unit = {},
+    content: @Composable (PaddingValues) -> Unit,
 ) {
     CouiTheme(darkTheme = LocalContext.current.isCouiDarkTheme()) {
-        CouiBlurScaffold(selected, onSelect, animating, overlay, content)
+        val context = LocalContext.current
+        val items = CouiTab.entries.map { tab ->
+            val icon: ImageVector = ImageVector.vectorResource(tab.iconRes)
+            CouiNavigationItem(
+                title = context.getString(tab.titleRes),
+                icon = icon,
+                selectedIcon = icon,
+            )
+        }
+
+        Scaffold(
+            modifier = modifier.fillMaxSize(),
+            topBar = topBar,
+            bottomBar = {
+                NavigationBar(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    items = items,
+                    selectedIndex = selected.ordinal,
+                    onSelection = { index -> onSelect(CouiTab.entries[index]) },
+                )
+            },
+            containerColor = CouiTheme.colorScheme.background,
+        ) { padding ->
+            content(padding)
+        }
     }
 }
 

@@ -41,8 +41,10 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -53,7 +55,6 @@ import com.github.kr328.clash.core.model.TunnelState
 import com.github.kr328.clash.core.util.trafficTotal
 import com.github.kr328.clash.design.Design
 import com.github.kr328.clash.design.R
-import com.github.kr328.clash.design.ui.CouiTopBarActions
 import com.github.kr328.clash.design.ui.CouiTopBarButton
 import com.github.kr328.clash.design.ui.CouiScaffold
 import com.github.kr328.clash.design.ui.CouiTab
@@ -73,6 +74,9 @@ import com.itos.coui.layout.Item
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.text.Text
 import com.itos.coui.theme.CouiTheme
+import com.itos.coui.topappbar.CouiTopAppBarDefaults
+import com.itos.coui.topappbar.LargeTopAppBar
+import androidx.compose.material3.Text as MaterialText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
@@ -288,15 +292,6 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
         val homeScroll = androidx.compose.foundation.rememberScrollState()
         val profilesScroll = androidx.compose.foundation.rememberScrollState()
         val settingsScroll = androidx.compose.foundation.rememberScrollState()
-        val activeScroll = when (state.tab) {
-            CouiTab.Home -> homeScroll
-            CouiTab.Profiles -> profilesScroll
-            CouiTab.Settings -> settingsScroll
-        }
-        val collapseRaw = (activeScroll.value / 160f).coerceIn(0f, 1f)
-        val collapse = androidx.compose.animation.core.FastOutSlowInEasing.transform(collapseRaw)
-
-
         if (state.uiStyle == com.github.kr328.clash.design.model.UiStyle.Material) {
             MaterialShell(state, design)
             return
@@ -306,69 +301,66 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
             return
         }
 
+        val homeBehavior = CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(homeScroll)
+        val profilesBehavior = CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(profilesScroll)
+        val settingsBehavior = CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(settingsScroll)
+        val activeBehavior = when (state.tab) {
+            CouiTab.Home -> homeBehavior
+            CouiTab.Profiles -> profilesBehavior
+            CouiTab.Settings -> settingsBehavior
+        }
+
         CouiScaffold(
             selected = state.tab,
             onSelect = { tab -> design.showTab(tab) },
-            overlay = { backdrop ->
-                CouiTopBarActions(
-                    backdrop = backdrop,
-                    modifier = Modifier.align(Alignment.TopCenter),
+            modifier = Modifier.nestedScroll(activeBehavior.nestedScrollConnection),
+            topBar = {
+                LargeTopAppBar(
                     title = {
-                        val baseSize = 30f
-                        val target = when (state.tab) {
-                            CouiTab.Home -> baseSize - 10f * collapse
-                            else -> baseSize - 9f * collapse
-                        }
-                        val alpha = when (state.tab) {
-                            CouiTab.Home -> (1f - collapse * 1.6f).coerceIn(0f, 1f)
-                            else -> 1f
-                        }
-
-                        BasicText(
+                        MaterialText(
                             text = when (state.tab) {
                                 CouiTab.Home -> context.getString(R.string.application_name)
                                 CouiTab.Profiles -> context.getString(R.string.profile)
                                 CouiTab.Settings -> context.getString(R.string.settings)
                             },
-                            style = TextStyle(
-                                fontSize = target.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = CouiPageDefaults.themeColors().title.copy(alpha = alpha),
-                            ),
+                            maxLines = 1,
                         )
                     },
-                ) {
-                    when (state.tab) {
-                        CouiTab.Home -> CouiTopBarButton(
-                            icon = R.drawable.ic_baseline_settings,
-                            onClick = { design.request(Request.OpenSettings(Request.SettingsPage.App)) },
-                        )
+                    actions = {
+                        when (state.tab) {
+                            CouiTab.Home -> CouiTopBarButton(
+                                icon = R.drawable.ic_baseline_settings,
+                                onClick = { design.request(Request.OpenSettings(Request.SettingsPage.App)) },
+                            )
 
-                        CouiTab.Profiles -> {
-                            if (state.profiles.updatable) {
+                            CouiTab.Profiles -> {
+                                if (state.profiles.updatable) {
+                                    CouiTopBarButton(
+                                        icon = R.drawable.ic_baseline_sync,
+                                        onClick = { design.request(Request.UpdateAll) },
+                                    )
+                                }
+
                                 CouiTopBarButton(
-                                    icon = R.drawable.ic_baseline_sync,
-                                    onClick = { design.request(Request.UpdateAll) },
+                                    icon = R.drawable.ic_baseline_add,
+                                    onClick = { design.request(Request.Create) },
                                 )
                             }
 
-                            CouiTopBarButton(
-                                icon = R.drawable.ic_baseline_add,
-                                onClick = { design.request(Request.Create) },
-                            )
+                            else -> Unit
                         }
-
-                        else -> Unit
-                    }
-                }
+                    },
+                    scrollBehavior = activeBehavior,
+                )
             },
-        ) {
+        ) { padding ->
+            val contentPadding = activeBehavior.state.contentPadding(padding, LocalDensity.current)
             com.itos.coui.menu.ProvideCouiMenuBackdrop(isolateContent = false) { windowSource ->
             Column(Modifier.fillMaxSize().then(windowSource)) {
             when (state.tab) {
-                CouiTab.Home -> HomeBody(state, homeScroll) { design.request(it) }
-                CouiTab.Profiles -> ProfilesBody(state, design, profilesScroll)
-                CouiTab.Settings -> SettingsBody(settingsScroll) { design.request(it) }
+                CouiTab.Home -> HomeBody(state, homeScroll, contentPadding) { design.request(it) }
+                CouiTab.Profiles -> ProfilesBody(state, design, profilesScroll, contentPadding)
+                CouiTab.Settings -> SettingsBody(settingsScroll, contentPadding) { design.request(it) }
             }
             }
             val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
@@ -419,6 +411,7 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
     private fun HomeBody(
         state: UiState,
         scroll: androidx.compose.foundation.ScrollState,
+        contentPadding: PaddingValues,
         onRequest: (Request) -> Unit,
     ) {
         val context = LocalContext.current
@@ -430,10 +423,9 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
                 .fillMaxSize()
                 .background(colors.background)
                 .verticalScroll(scroll)
-                .padding(bottom = 120.dp)
+                .padding(contentPadding)
+                .padding(bottom = 16.dp)
         ) {
-            Spacer(Modifier.height(56.dp + com.github.kr328.clash.design.ui.couiStatusBarTop()))
-
             HeroCard(home, colors) { onRequest(Request.ToggleStatus) }
 
             Spacer(Modifier.height(4.dp))
@@ -617,6 +609,7 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
         state: UiState,
         design: ShellDesign,
         scroll: androidx.compose.foundation.ScrollState,
+        contentPadding: PaddingValues,
     ) {
         val colors = CouiPageDefaults.themeColors()
         val profiles = state.profiles
@@ -652,10 +645,9 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
                 .fillMaxSize()
                 .background(colors.background)
                 .verticalScroll(scroll)
-                .padding(bottom = 96.dp)
+                .padding(contentPadding)
+                .padding(bottom = 16.dp)
         ) {
-            Spacer(Modifier.height(56.dp + com.github.kr328.clash.design.ui.couiStatusBarTop()))
-
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -825,6 +817,7 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
     @Composable
     private fun SettingsBody(
         scroll: androidx.compose.foundation.ScrollState,
+        contentPadding: PaddingValues,
         onRequest: (Request) -> Unit,
     ) {
         val context = LocalContext.current
@@ -835,10 +828,9 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
                 .fillMaxSize()
                 .background(colors.background)
                 .verticalScroll(scroll)
-                .padding(bottom = 120.dp)
+                .padding(contentPadding)
+                .padding(bottom = 16.dp)
         ) {
-            Spacer(Modifier.height(56.dp + com.github.kr328.clash.design.ui.couiStatusBarTop()))
-
             Group(title = context.getString(R.string.section_habit)) {
                 SettingsRow(context.getString(R.string.app), context.getString(R.string.summary_app), R.drawable.ic_baseline_settings) {
                     onRequest(Request.OpenSettings(Request.SettingsPage.App))
