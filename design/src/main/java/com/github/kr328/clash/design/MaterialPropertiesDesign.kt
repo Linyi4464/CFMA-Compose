@@ -18,7 +18,6 @@ import com.github.kr328.clash.design.ui.MaterialGroup
 import com.github.kr328.clash.design.ui.MaterialInputDialog
 import com.github.kr328.clash.design.ui.MaterialLoadingDialog
 import com.github.kr328.clash.design.ui.MaterialPageScaffold
-import com.github.kr328.clash.design.ui.MaterialRowDivider
 import com.github.kr328.clash.design.ui.MaterialSection
 import com.github.kr328.clash.design.ui.MaterialValueRow
 import com.github.kr328.clash.design.ui.isCouiDarkTheme
@@ -72,41 +71,46 @@ internal fun MaterialPropertiesScreen(
             MaterialSection(context.getString(R.string.properties))
 
             MaterialGroup {
-                MaterialValueRow(
-                    title = context.getString(R.string.name),
-                    value = profile.name.ifBlank { "—" },
-                    onClick = onEditName,
-                )
+                row {
+                    MaterialValueRow(
+                        title = context.getString(R.string.name),
+                        value = profile.name.ifBlank { "—" },
+                        onClick = onEditName,
+                    )
+                }
 
                 if (profile.type != Profile.Type.External) {
-                    MaterialRowDivider()
-                    MaterialValueRow(
-                        title = context.getString(R.string.url),
-                        value = profile.source.ifBlank { "—" },
-                        onClick = onEditUrl,
-                    )
+                    row {
+                        MaterialValueRow(
+                            title = context.getString(R.string.url),
+                            value = profile.source.ifBlank { "—" },
+                            onClick = onEditUrl,
+                        )
+                    }
                 }
 
                 if (profile.type == Profile.Type.Url) {
                     val minutes = TimeUnit.MILLISECONDS.toMinutes(profile.interval)
-                    MaterialRowDivider()
-                    MaterialValueRow(
-                        title = context.getString(R.string.auto_update),
-                        value = if (minutes == 0L) {
-                            context.getString(R.string.disabled)
-                        } else {
-                            context.getString(R.string.format_minutes, minutes)
-                        },
-                        onClick = onEditInterval,
-                    )
+                    row {
+                        MaterialValueRow(
+                            title = context.getString(R.string.auto_update),
+                            value = if (minutes == 0L) {
+                                context.getString(R.string.disabled)
+                            } else {
+                                context.getString(R.string.format_minutes, minutes)
+                            },
+                            onClick = onEditInterval,
+                        )
+                    }
                 }
 
-                MaterialRowDivider()
-                MaterialValueRow(
-                    title = context.getString(R.string.age_secret_key),
-                    value = if (profile.ageSecretKey.isNullOrBlank()) "—" else "••••",
-                    onClick = onEditAgeKey,
-                )
+                row {
+                    MaterialValueRow(
+                        title = context.getString(R.string.age_secret_key),
+                        value = if (profile.ageSecretKey.isNullOrBlank()) "—" else "••••",
+                        onClick = onEditAgeKey,
+                    )
+                }
             }
 
             Button(
@@ -122,10 +126,12 @@ internal fun MaterialPropertiesScreen(
                 MaterialSection(context.getString(R.string.file_name))
 
                 MaterialGroup {
-                    MaterialValueRow(
-                        title = context.getString(R.string.browse_file),
-                        onClick = onBrowse,
-                    )
+                    row {
+                        MaterialValueRow(
+                            title = context.getString(R.string.browse_file),
+                            onClick = onBrowse,
+                        )
+                    }
                 }
             }
 

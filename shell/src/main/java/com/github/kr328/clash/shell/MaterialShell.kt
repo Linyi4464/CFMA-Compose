@@ -11,22 +11,21 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -49,13 +48,13 @@ import com.github.kr328.clash.design.ui.CouiTab
 import com.github.kr328.clash.design.ui.MaterialAppTheme
 import com.github.kr328.clash.design.ui.MaterialBottomSpacer
 import com.github.kr328.clash.design.ui.MaterialGroup
-import com.github.kr328.clash.design.ui.MaterialRowDivider
 import com.github.kr328.clash.design.ui.MaterialSection
+import com.github.kr328.clash.design.ui.MaterialTopBarIconButton
 import com.github.kr328.clash.design.ui.isCouiDarkTheme
 import com.github.kr328.clash.design.util.toString
 
 /** Material You shell: Home / Profiles / Settings. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun MaterialShell(
     state: ShellDesign.UiState,
@@ -76,17 +75,21 @@ internal fun MaterialShell(
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
             containerColor = MaterialTheme.colorScheme.surface,
             topBar = {
-                LargeTopAppBar(
-                    title = { Text(tabTitle) },
+                LargeFlexibleTopAppBar(
+                    title = {
+                        Text(
+                            text = tabTitle,
+                            style = MaterialTheme.typography.headlineMediumEmphasized,
+                        )
+                    },
                     scrollBehavior = scrollBehavior,
                     actions = {
                         if (state.tab == CouiTab.Profiles) {
-                            IconButton(onClick = { design.request(ShellDesign.Request.Create) }) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_baseline_add),
-                                    contentDescription = null,
-                                )
-                            }
+                            MaterialTopBarIconButton(
+                                icon = R.drawable.ic_baseline_add,
+                                contentDescription = context.getString(R.string.add),
+                                onClick = { design.request(ShellDesign.Request.Create) },
+                            )
                         }
                     },
                 )
@@ -175,7 +178,7 @@ private fun MaterialHomeBody(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
-            shape = RoundedCornerShape(24.dp),
+            shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(containerColor = container, contentColor = content),
             onClick = { design.request(ShellDesign.Request.ToggleStatus) },
         ) {
@@ -186,12 +189,12 @@ private fun MaterialHomeBody(
                     } else {
                         context.getString(R.string.not_connected)
                     },
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = MaterialTheme.typography.headlineMediumEmphasized,
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = home.profileName ?: context.getString(R.string.not_selected),
-                    fontSize = 15.sp,
+                    style = MaterialTheme.typography.bodyLarge,
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
@@ -200,7 +203,7 @@ private fun MaterialHomeBody(
                     } else {
                         context.getString(R.string.prepare_connect_desc)
                     },
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
         }
@@ -208,25 +211,30 @@ private fun MaterialHomeBody(
         MaterialSection(context.getString(R.string.proxy))
 
         MaterialGroup {
-            MaterialItem(
-                icon = R.drawable.ic_baseline_flash_on,
-                title = context.getString(R.string.proxy),
-            ) { design.request(ShellDesign.Request.OpenProxy) }
-            MaterialRowDivider()
-            MaterialItem(
-                icon = R.drawable.ic_baseline_dns,
-                title = context.getString(R.string.providers),
-            ) { design.request(ShellDesign.Request.OpenProviders) }
-            MaterialRowDivider()
-            MaterialItem(
-                icon = R.drawable.ic_baseline_assignment,
-                title = context.getString(R.string.logs),
-            ) { design.request(ShellDesign.Request.OpenLogs) }
-            MaterialRowDivider()
-            MaterialItem(
-                icon = R.drawable.ic_baseline_help_center,
-                title = context.getString(R.string.help),
-            ) { design.request(ShellDesign.Request.OpenHelp) }
+            row {
+                MaterialItem(
+                    icon = R.drawable.ic_baseline_flash_on,
+                    title = context.getString(R.string.proxy),
+                ) { design.request(ShellDesign.Request.OpenProxy) }
+            }
+            row {
+                MaterialItem(
+                    icon = R.drawable.ic_baseline_dns,
+                    title = context.getString(R.string.providers),
+                ) { design.request(ShellDesign.Request.OpenProviders) }
+            }
+            row {
+                MaterialItem(
+                    icon = R.drawable.ic_baseline_assignment,
+                    title = context.getString(R.string.logs),
+                ) { design.request(ShellDesign.Request.OpenLogs) }
+            }
+            row {
+                MaterialItem(
+                    icon = R.drawable.ic_baseline_help_center,
+                    title = context.getString(R.string.help),
+                ) { design.request(ShellDesign.Request.OpenHelp) }
+            }
         }
 
         MaterialBottomSpacer()
@@ -255,7 +263,7 @@ private fun MaterialProfilesBody(
             ) {
                 Text(
                     text = context.getString(R.string.no_profile_selected),
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -263,83 +271,84 @@ private fun MaterialProfilesBody(
             Spacer(Modifier.height(8.dp))
 
             MaterialGroup {
-                profiles.profiles.forEachIndexed { index, profile ->
-                    if (index > 0) MaterialRowDivider()
-                    var menuOpen by remember(profile.uuid) { mutableStateOf(false) }
-                    ListItem(
-                        headlineContent = { Text(profile.name, fontSize = 16.sp) },
-                        supportingContent = {
-                            Text(profile.type.toString(context), fontSize = 13.sp)
-                        },
-                        leadingContent = {
-                            Checkbox(checked = profile.active, onCheckedChange = null)
-                        },
-                        trailingContent = {
-                            Box {
-                                IconButton(onClick = { menuOpen = true }) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_baseline_more_vert),
-                                        contentDescription = null,
-                                    )
+                profiles.profiles.forEach { profile ->
+                    row {
+                        var menuOpen by remember(profile.uuid) { mutableStateOf(false) }
+                        ListItem(
+                            onClick = {
+                                design.request(ShellDesign.Request.Active(profile))
+                            },
+                            supportingContent = {
+                                Text(profile.type.toString(context))
+                            },
+                            leadingContent = {
+                                RadioButton(selected = profile.active, onClick = null)
+                            },
+                            trailingContent = {
+                                Box {
+                                    androidx.compose.material3.IconButton(onClick = { menuOpen = true }) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_baseline_more_vert),
+                                            contentDescription = context.getString(R.string.more),
+                                        )
+                                    }
+                                    DropdownMenu(
+                                        expanded = menuOpen,
+                                        onDismissRequest = { menuOpen = false },
+                                        shape = MaterialTheme.shapes.small,
+                                    ) {
+                                        DropdownMenuItem(
+                                            text = { Text(context.getString(R.string.update)) },
+                                            onClick = {
+                                                menuOpen = false
+                                                design.request(ShellDesign.Request.Update(profile))
+                                            },
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text(context.getString(R.string.edit)) },
+                                            onClick = {
+                                                menuOpen = false
+                                                design.request(ShellDesign.Request.Edit(profile))
+                                            },
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text(context.getString(R.string.duplicate)) },
+                                            onClick = {
+                                                menuOpen = false
+                                                design.request(ShellDesign.Request.Duplicate(profile))
+                                            },
+                                        )
+                                        DropdownMenuItem(
+                                            text = {
+                                                Text(context.getString(R.string.share_qr_code))
+                                            },
+                                            onClick = {
+                                                menuOpen = false
+                                                design.request(
+                                                    ShellDesign.Request.ShareQrCode(profile)
+                                                )
+                                            },
+                                        )
+                                        DropdownMenuItem(
+                                            text = {
+                                                Text(
+                                                    context.getString(R.string.delete),
+                                                    color = MaterialTheme.colorScheme.error,
+                                                )
+                                            },
+                                            onClick = {
+                                                menuOpen = false
+                                                design.request(ShellDesign.Request.Delete(profile))
+                                            },
+                                        )
+                                    }
                                 }
-                                DropdownMenu(
-                                    expanded = menuOpen,
-                                    onDismissRequest = { menuOpen = false },
-                                    shape = RoundedCornerShape(20.dp),
-                                    containerColor = com.github.kr328.clash.design.ui.materialMenuContainerColor(),
-                                ) {
-                                    DropdownMenuItem(
-                                        text = { Text(context.getString(R.string.update)) },
-                                        onClick = {
-                                            menuOpen = false
-                                            design.request(ShellDesign.Request.Update(profile))
-                                        },
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text(context.getString(R.string.edit)) },
-                                        onClick = {
-                                            menuOpen = false
-                                            design.request(ShellDesign.Request.Edit(profile))
-                                        },
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text(context.getString(R.string.duplicate)) },
-                                        onClick = {
-                                            menuOpen = false
-                                            design.request(ShellDesign.Request.Duplicate(profile))
-                                        },
-                                    )
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(context.getString(R.string.share_qr_code))
-                                        },
-                                        onClick = {
-                                            menuOpen = false
-                                            design.request(
-                                                ShellDesign.Request.ShareQrCode(profile)
-                                            )
-                                        },
-                                    )
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                context.getString(R.string.delete),
-                                                color = MaterialTheme.colorScheme.error,
-                                            )
-                                        },
-                                        onClick = {
-                                            menuOpen = false
-                                            design.request(ShellDesign.Request.Delete(profile))
-                                        },
-                                    )
-                                }
-                            }
-                        },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        modifier = Modifier.clickable {
-                            design.request(ShellDesign.Request.Active(profile))
-                        },
-                    )
+                            },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        ) {
+                            Text(profile.name)
+                        }
+                    }
                 }
             }
         }
@@ -364,61 +373,72 @@ private fun MaterialSettingsBody(
         MaterialSection(context.getString(R.string.section_habit))
 
         MaterialGroup {
-            MaterialItem(
-                icon = R.drawable.ic_baseline_settings,
-                title = context.getString(R.string.app),
-                summary = context.getString(R.string.summary_app),
-            ) { design.request(ShellDesign.Request.OpenSettings(ShellDesign.Request.SettingsPage.App)) }
-            MaterialRowDivider()
-            MaterialItem(
-                icon = R.drawable.ic_baseline_vpn_lock,
-                title = context.getString(R.string.network),
-                summary = context.getString(R.string.summary_network),
-            ) { design.request(ShellDesign.Request.OpenSettings(ShellDesign.Request.SettingsPage.Network)) }
-            MaterialRowDivider()
-            MaterialItem(
-                icon = R.drawable.ic_baseline_restore,
-                title = context.getString(R.string.override),
-                summary = context.getString(R.string.summary_override),
-            ) { design.request(ShellDesign.Request.OpenSettings(ShellDesign.Request.SettingsPage.Override)) }
-            MaterialRowDivider()
-            MaterialItem(
-                icon = R.drawable.ic_baseline_meta,
-                title = context.getString(R.string.meta_features),
-                summary = context.getString(R.string.summary_meta),
-            ) { design.request(ShellDesign.Request.OpenSettings(ShellDesign.Request.SettingsPage.MetaFeature)) }
+            row {
+                MaterialItem(
+                    icon = R.drawable.ic_baseline_settings,
+                    title = context.getString(R.string.app),
+                    summary = context.getString(R.string.summary_app),
+                ) { design.request(ShellDesign.Request.OpenSettings(ShellDesign.Request.SettingsPage.App)) }
+            }
+            row {
+                MaterialItem(
+                    icon = R.drawable.ic_baseline_vpn_lock,
+                    title = context.getString(R.string.network),
+                    summary = context.getString(R.string.summary_network),
+                ) { design.request(ShellDesign.Request.OpenSettings(ShellDesign.Request.SettingsPage.Network)) }
+            }
+            row {
+                MaterialItem(
+                    icon = R.drawable.ic_baseline_restore,
+                    title = context.getString(R.string.override),
+                    summary = context.getString(R.string.summary_override),
+                ) { design.request(ShellDesign.Request.OpenSettings(ShellDesign.Request.SettingsPage.Override)) }
+            }
+            row {
+                MaterialItem(
+                    icon = R.drawable.ic_baseline_meta,
+                    title = context.getString(R.string.meta_features),
+                    summary = context.getString(R.string.summary_meta),
+                ) { design.request(ShellDesign.Request.OpenSettings(ShellDesign.Request.SettingsPage.MetaFeature)) }
+            }
         }
 
         MaterialSection(context.getString(R.string.section_routing))
 
         MaterialGroup {
-            MaterialItem(
-                icon = R.drawable.ic_baseline_apps,
-                title = context.getString(R.string.app_routing),
-                summary = context.getString(R.string.summary_access),
-            ) { design.request(ShellDesign.Request.OpenSettings(ShellDesign.Request.SettingsPage.AccessControl)) }
-            MaterialRowDivider()
-            MaterialItem(
-                icon = R.drawable.ic_baseline_assignment,
-                title = context.getString(R.string.logs),
-                summary = context.getString(R.string.summary_logs),
-            ) { design.request(ShellDesign.Request.OpenSettings(ShellDesign.Request.SettingsPage.Logs)) }
+            row {
+                MaterialItem(
+                    icon = R.drawable.ic_baseline_apps,
+                    title = context.getString(R.string.app_routing),
+                    summary = context.getString(R.string.summary_access),
+                ) { design.request(ShellDesign.Request.OpenSettings(ShellDesign.Request.SettingsPage.AccessControl)) }
+            }
+            row {
+                MaterialItem(
+                    icon = R.drawable.ic_baseline_assignment,
+                    title = context.getString(R.string.logs),
+                    summary = context.getString(R.string.summary_logs),
+                ) { design.request(ShellDesign.Request.OpenSettings(ShellDesign.Request.SettingsPage.Logs)) }
+            }
         }
 
         MaterialSection(context.getString(R.string.section_tools))
 
         MaterialGroup {
-            MaterialItem(
-                icon = R.drawable.ic_baseline_help_center,
-                title = context.getString(R.string.help),
-                summary = context.getString(R.string.summary_help),
-            ) { design.request(ShellDesign.Request.OpenHelp) }
-            MaterialRowDivider()
-            MaterialItem(
-                icon = R.drawable.ic_baseline_info,
-                title = context.getString(R.string.about),
-                summary = context.getString(R.string.summary_about),
-            ) { design.request(ShellDesign.Request.OpenAbout) }
+            row {
+                MaterialItem(
+                    icon = R.drawable.ic_baseline_help_center,
+                    title = context.getString(R.string.help),
+                    summary = context.getString(R.string.summary_help),
+                ) { design.request(ShellDesign.Request.OpenHelp) }
+            }
+            row {
+                MaterialItem(
+                    icon = R.drawable.ic_baseline_info,
+                    title = context.getString(R.string.about),
+                    summary = context.getString(R.string.summary_about),
+                ) { design.request(ShellDesign.Request.OpenAbout) }
+            }
         }
 
         MaterialBottomSpacer()
@@ -433,8 +453,8 @@ private fun MaterialItem(
     onClick: () -> Unit,
 ) {
     ListItem(
-        headlineContent = { Text(title, fontSize = 16.sp) },
-        supportingContent = summary?.let { { Text(it, fontSize = 13.sp) } },
+        onClick = onClick,
+        supportingContent = summary?.let { { Text(it) } },
         leadingContent = {
             Icon(
                 painter = painterResource(icon),
@@ -444,6 +464,7 @@ private fun MaterialItem(
             )
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.clickable(onClick = onClick),
-    )
+    ) {
+        Text(title)
+    }
 }

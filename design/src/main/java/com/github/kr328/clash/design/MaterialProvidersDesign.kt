@@ -11,12 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.github.kr328.clash.design.ui.MaterialActionRow
 import com.github.kr328.clash.design.ui.MaterialBottomSpacer
 import com.github.kr328.clash.design.ui.MaterialGroup
 import com.github.kr328.clash.design.ui.MaterialPageScaffold
-import com.github.kr328.clash.design.ui.MaterialRowDivider
 import com.github.kr328.clash.design.ui.MaterialSection
 import com.github.kr328.clash.design.ui.isCouiDarkTheme
 
@@ -45,27 +43,28 @@ internal fun MaterialProvidersScreen(
                 Text(
                     text = context.getString(R.string.proxy_empty_tips),
                     modifier = Modifier.padding(16.dp),
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
                 MaterialSection(context.getString(R.string.providers))
                 MaterialGroup {
-                    rows.forEachIndexed { index, row ->
-                        if (index > 0) MaterialRowDivider()
-                        MaterialActionRow(
-                            title = row.provider.name,
-                            icon = R.drawable.ic_baseline_sync,
-                            summary = if (row.updating) {
-                                "更新中…"
-                            } else {
-                                android.text.format.DateUtils.getRelativeTimeSpanString(
-                                    row.updatedAt
-                                ).toString()
-                            },
-                            enabled = !row.updating,
-                            onClick = { onUpdate(row) },
-                        )
+                    rows.forEach { rowData ->
+                        row {
+                            MaterialActionRow(
+                                title = rowData.provider.name,
+                                icon = R.drawable.ic_baseline_sync,
+                                summary = if (rowData.updating) {
+                                    "更新中…"
+                                } else {
+                                    android.text.format.DateUtils.getRelativeTimeSpanString(
+                                        rowData.updatedAt
+                                    ).toString()
+                                },
+                                enabled = !rowData.updating,
+                                onClick = { onUpdate(rowData) },
+                            )
+                        }
                     }
                 }
             }

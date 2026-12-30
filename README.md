@@ -4,9 +4,9 @@
 
 - UI 全部改为 Jetpack Compose，提供三套可切换风格：**COUI（ColorOS 17）**、**Miuix** 与 **Material You（Material 3）**
 - Miuix 侧包含官方 `GlassTopAppBar` 渐变模糊、玻璃下拉菜单、iOS 液态玻璃底栏、Monet 动态取色
-- Material You 侧按 Android 14+ 规范：动态取色、单卡分组 + 背景色缺口分隔、行内锚定弹出菜单，17 个页面全部原生 Material 3
+- Material 3 Expressive 侧：动态取色、Material 3 形状/排版 token、MotionScheme.expressive、ListItem 分段分组、标准 Card/DropdownMenu/AlertDialog 与底部导航，17 个页面全部原生 Material 3
 - 三套界面代码完全隔离（`com.itos.coui` / `top.yukonga.miuix` / `androidx.compose.material3`），切换即时生效
-- 工具链升级：Gradle 9.9.1 / AGP 9.5.1 / Kotlin 2.5.0 / JDK 21 / compileSdk 37 / NDK 29.0.14206865
+- 工具链升级：Gradle 9.9.1 / AGP 9.5.1 / Kotlin 2.5.0 / Material 3 1.5.0 / JDK 21 / compileSdk 37 / NDK 29.0.14206865
 - 打包优化：R8 + 原生库压缩，arm64 安装包约 46MB
 
 > 这是**非官方**修改版，与 MetaCubeX 无关。原版请访问上游仓库。

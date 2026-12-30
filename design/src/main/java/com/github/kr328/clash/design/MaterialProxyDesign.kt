@@ -15,10 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
@@ -39,14 +39,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.github.kr328.clash.core.model.Proxy
 import com.github.kr328.clash.core.model.ProxySort
 import com.github.kr328.clash.core.model.TunnelState
 import com.github.kr328.clash.design.ui.MaterialPageScaffold
+import com.github.kr328.clash.design.ui.MaterialTopBarIconButton
 import com.github.kr328.clash.design.ui.isCouiDarkTheme
-import com.github.kr328.clash.design.ui.materialMenuContainerColor
 
 /** 代理页分组数据（Material You 版）。 */
 internal data class MaterialProxyPage(
@@ -87,22 +89,18 @@ internal fun MaterialProxyScreen(
         onBack = onBack,
         actions = {
             Box {
-                IconButton(onClick = { menuOpen = true }) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_baseline_settings),
-                        contentDescription = null,
-                    )
-                }
+                MaterialTopBarIconButton(
+                    icon = R.drawable.ic_baseline_settings,
+                    contentDescription = context.getString(R.string.settings),
+                    onClick = { menuOpen = true },
+                )
                 DropdownMenu(
                     expanded = menuOpen,
                     onDismissRequest = { menuOpen = false },
-                    shape = RoundedCornerShape(20.dp),
-                    containerColor = materialMenuContainerColor(),
-                    tonalElevation = 3.dp,
-                    shadowElevation = 6.dp,
+                    shape = MaterialTheme.shapes.small,
                 ) {
                     DropdownMenuItem(
-                        text = { Text(context.getString(R.string.not_selectable), fontSize = 14.sp) },
+                        text = { Text(context.getString(R.string.not_selectable)) },
                         trailingIcon = {
                             if (excludeNotSelectable) {
                                 Icon(
@@ -183,7 +181,7 @@ internal fun MaterialProxyScreen(
                             FilterChip(
                                 selected = index == current,
                                 onClick = { onSelectGroup(index) },
-                                label = { Text(name, fontSize = 13.sp) },
+                                label = { Text(name) },
                             )
                         }
                     }
@@ -195,7 +193,7 @@ internal fun MaterialProxyScreen(
                 ) {
                     Text(
                         text = groups.getOrElse(current) { "" },
-                        fontSize = 15.sp,
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f),
                     )
@@ -204,7 +202,7 @@ internal fun MaterialProxyScreen(
                             R.string.format_count_short,
                             page.proxies.size,
                         ),
-                        fontSize = 13.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -216,7 +214,7 @@ internal fun MaterialProxyScreen(
                     ) {
                         Text(
                             text = context.getString(R.string.proxy_empty_tips),
-                            fontSize = 14.sp,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -261,10 +259,11 @@ internal fun MaterialProxyScreen(
                 onClick = { if (!page.urlTesting) onUrlTest() },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 20.dp, bottom = 20.dp),
+                    .padding(end = 20.dp, bottom = 20.dp)
+                    .semantics { contentDescription = context.getString(R.string.delay_test) },
                 // 测速中：按钮变灰，提示正在测速
                 containerColor = if (page.urlTesting) {
-                    MaterialTheme.colorScheme.surfaceVariant
+                    MaterialTheme.colorScheme.surfaceContainerHighest
                 } else {
                     MaterialTheme.colorScheme.primaryContainer
                 },
@@ -275,9 +274,8 @@ internal fun MaterialProxyScreen(
                 },
             ) {
                 if (page.urlTesting) {
-                    androidx.compose.material3.CircularProgressIndicator(
+                    CircularWavyProgressIndicator(
                         modifier = Modifier.size(22.dp),
-                        strokeWidth = 2.5.dp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
@@ -301,7 +299,7 @@ private fun PopupMenuLabel(text: String) {
     Text(
         text = text,
         modifier = Modifier.padding(start = 16.dp, top = 4.dp, bottom = 2.dp),
-        fontSize = 12.sp,
+        style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
     )
 }
@@ -313,30 +311,19 @@ private fun PopupMenuChoice(
     onClick: () -> Unit,
 ) {
     DropdownMenuItem(
-        text = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(text, fontSize = 14.sp)
-                if (selected) {
-                    Spacer(Modifier.width(8.dp))
-                    Icon(
-                        painter = painterResource(R.drawable.ic_outline_check_circle),
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
-        },
+        text = { Text(text) },
         onClick = onClick,
-        modifier = if (selected) {
-            Modifier
-                .padding(horizontal = 8.dp)
-                .background(
-                    MaterialTheme.colorScheme.secondaryContainer,
-                    RoundedCornerShape(12.dp),
+        trailingIcon = if (selected) {
+            {
+                Icon(
+                    painter = painterResource(R.drawable.ic_outline_check_circle),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.primary,
                 )
+            }
         } else {
-            Modifier
+            null
         },
     )
 }
@@ -356,46 +343,51 @@ private fun MaterialProxyCard(
         proxy.delay > 0 -> proxy.delay.toString()
         else -> null
     }
-    val delayColor = if (proxy.delay >= 65535) {
-        MaterialTheme.colorScheme.error
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
     val container = if (selected) {
         MaterialTheme.colorScheme.secondaryContainer
     } else {
-        MaterialTheme.colorScheme.surfaceContainerHigh
+        MaterialTheme.colorScheme.surfaceContainerHighest
+    }
+    val contentColor = if (selected) {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    val supportingColor = if (selected) {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val delayColor = if (proxy.delay >= 65535 && !selected) {
+        MaterialTheme.colorScheme.error
+    } else {
+        supportingColor
     }
 
     if (grid) {
         Card(
-            modifier,
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = container),
+            onClick = onSelect,
+            enabled = enabled,
+            modifier = modifier,
+            colors = CardDefaults.cardColors(containerColor = container, contentColor = contentColor),
         ) {
             Column(
                 Modifier
                     .fillMaxWidth()
                     .height(92.dp)
-                    .clickable(enabled = enabled, onClick = onSelect)
                     .padding(horizontal = 14.dp, vertical = 12.dp),
             ) {
                 Text(
                     text = proxy.title,
-                    fontSize = 15.sp,
-                    color = if (selected) {
-                        MaterialTheme.colorScheme.onSecondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    },
+                    style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                 )
                 if (proxy.subtitle.isNotEmpty()) {
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text = proxy.subtitle,
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = supportingColor,
                         maxLines = 1,
                     )
                 }
@@ -403,7 +395,7 @@ private fun MaterialProxyCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = delayText.orEmpty(),
-                        fontSize = 12.sp,
+                        style = MaterialTheme.typography.labelSmall,
                         color = delayColor,
                         maxLines = 1,
                         softWrap = false,
@@ -415,33 +407,28 @@ private fun MaterialProxyCard(
         }
     } else {
         Card(
-            modifier,
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = container),
+            onClick = onSelect,
+            enabled = enabled,
+            modifier = modifier,
+            colors = CardDefaults.cardColors(containerColor = container, contentColor = contentColor),
         ) {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clickable(enabled = enabled, onClick = onSelect)
                     .padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         text = proxy.title,
-                        fontSize = 16.sp,
-                        color = if (selected) {
-                            MaterialTheme.colorScheme.onSecondaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        },
+                        style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                     )
                     if (proxy.subtitle.isNotEmpty()) {
                         Text(
                             text = proxy.subtitle,
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = supportingColor,
                             maxLines = 1,
                         )
                     }
@@ -449,7 +436,7 @@ private fun MaterialProxyCard(
                 if (delayText != null) {
                     Text(
                         text = delayText,
-                        fontSize = 13.sp,
+                        style = MaterialTheme.typography.labelMedium,
                         color = delayColor,
                         maxLines = 1,
                         softWrap = false,

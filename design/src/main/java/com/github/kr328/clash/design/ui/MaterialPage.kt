@@ -1,10 +1,9 @@
 package com.github.kr328.clash.design.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,22 +14,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,16 +45,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
-/** Material You 页面骨架：大标题顶栏（滚动折叠）+ 内容。 */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Material You 二级页面骨架：标准 Small Top App Bar + 内容。 */
 @Composable
 fun MaterialPageScaffold(
     title: String,
@@ -59,32 +59,57 @@ fun MaterialPageScaffold(
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-
     MaterialAppTheme(dark = dark) {
         Scaffold(
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
             containerColor = MaterialTheme.colorScheme.surface,
             topBar = {
-                LargeTopAppBar(
-                    title = { Text(title) },
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleLargeEmphasized,
+                        )
+                    },
                     navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                painter = painterResource(
-                                    com.github.kr328.clash.design.R.drawable.ic_baseline_arrow_back
-                                ),
-                                contentDescription = null,
-                            )
-                        }
+                        MaterialTopBarIconButton(
+                            icon = com.github.kr328.clash.design.R.drawable.ic_baseline_arrow_back,
+                            contentDescription = stringResource(com.github.kr328.clash.design.R.string.back),
+                            onClick = onBack,
+                            modifier = Modifier.padding(end = 8.dp),
+                        )
                     },
                     actions = actions,
-                    scrollBehavior = scrollBehavior,
                 )
             },
         ) { padding ->
             content(padding)
         }
+    }
+}
+
+/** 顶栏图标动作：Material 3 Filled Icon Button。 */
+@Composable
+fun MaterialTopBarIconButton(
+    icon: Int,
+    contentDescription: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
+    FilledIconButton(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        colors = IconButtonDefaults.filledIconButtonColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            contentColor = tint,
+        ),
+    ) {
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = contentDescription,
+        )
     }
 }
 
@@ -94,40 +119,54 @@ fun MaterialSection(title: String) {
     Text(
         text = title,
         modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp),
-        fontSize = 14.sp,
+        style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
     )
 }
 
-/** 分组卡片容器：一整张卡，行间用 [MaterialRowDivider] 打缺口。 */
+/**
+ * Material 3 Expressive 分段列表容器：不再使用外层 Card。
+ * 每行通过 [MaterialGroupScope.row] 注册，由容器按位置计算分段圆角与 2dp 间隔。
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MaterialGroup(
     modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
+    content: MaterialGroupScope.() -> Unit,
 ) {
-    Card(
-        modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ),
+    val scope = MaterialGroupScope().apply(content)
+    val rows = scope.rows
+    val containerColor = ListItemDefaults.segmentedColors().containerColor
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
     ) {
-        Column(content = content)
+        rows.forEachIndexed { index, row ->
+            val shape = ListItemDefaults
+                .segmentedShapes(index = index, count = rows.size)
+                .shape
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .background(containerColor),
+            ) {
+                row()
+            }
+        }
     }
 }
 
-/** 行间「缺口」：与页面同色的粗分隔线，两端 2dp 圆角。 */
-@Composable
-fun MaterialRowDivider() {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(1.5.dp)
-            .background(
-                MaterialTheme.colorScheme.surface,
-                RoundedCornerShape(2.dp),
-            )
-    )
+/** [MaterialGroup] 的行注册作用域。 */
+class MaterialGroupScope {
+    internal val rows = mutableListOf<@Composable () -> Unit>()
+
+    fun row(content: @Composable () -> Unit) {
+        rows.add(content)
+    }
 }
 
 /** 开关行。 */
@@ -140,8 +179,9 @@ fun MaterialSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
 ) {
     ListItem(
-        headlineContent = { Text(title, fontSize = 16.sp) },
-        supportingContent = summary?.let { { Text(it, fontSize = 13.sp) } },
+        onClick = { onCheckedChange(!checked) },
+        enabled = enabled,
+        supportingContent = summary?.let { { Text(it) } },
         trailingContent = {
             Switch(
                 checked = checked,
@@ -150,8 +190,9 @@ fun MaterialSwitchRow(
             )
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.clickable(enabled = enabled) { onCheckedChange(!checked) },
-    )
+    ) {
+        Text(title)
+    }
 }
 
 /** 点击行（跳转 / 弹窗）。 */
@@ -163,41 +204,43 @@ fun MaterialValueRow(
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
 ) {
-    ListItem(
-        headlineContent = { Text(title, fontSize = 16.sp) },
-        supportingContent = summary?.let { { Text(it, fontSize = 13.sp) } },
-        trailingContent = value?.let {
-            {
-                Text(
-                    text = it,
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = if (onClick != null) {
-            Modifier.clickable(enabled = enabled, onClick = onClick)
-        } else {
-            Modifier
-        },
-    )
-}
+    val support: (@Composable () -> Unit)? = summary?.let { { Text(it) } }
+    val trailing: (@Composable () -> Unit)? = value?.let {
+        {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+    val colors = ListItemDefaults.colors(containerColor = Color.Transparent)
 
-/** 弹出菜单底色：比卡片更深一档（深色模式压暗，浅色模式提亮）。 */
-@Composable
-fun materialMenuContainerColor(): Color {
-    val scheme = MaterialTheme.colorScheme
-    return if (scheme.surface.luminance() < 0.5f) {
-        scheme.surfaceContainerLow
+    if (onClick != null) {
+        ListItem(
+            onClick = onClick,
+            enabled = enabled,
+            supportingContent = support,
+            trailingContent = trailing,
+            colors = colors,
+        ) {
+            Text(title)
+        }
     } else {
-        scheme.surfaceContainerHighest
+        ListItem(
+            enabled = enabled,
+            supportingContent = support,
+            trailingContent = trailing,
+            colors = colors,
+        ) {
+            Text(title)
+        }
     }
 }
 
 /**
- * 行内锚定的单选菜单（KernelSU 风格）：点击行后贴着这一行向下弹出，靠右对齐，
- * 不是独立的居中窗口；选中项是填充色胶囊 + 勾。
+ * 行内锚定的单选菜单：Material 3 DropdownMenu + DropdownMenuItem。
+ * 选中项仅使用行尾勾选图标，不覆盖菜单容器的颜色、形状与阴影。
  */
 @Composable
 fun MaterialMenuRow(
@@ -207,16 +250,11 @@ fun MaterialMenuRow(
     summary: String? = null,
     value: String? = null,
     enabled: Boolean = true,
-    menuMaxWidth: Dp = 260.dp,
     onSelect: (Int) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        // 菜单宽度：跟随行宽（左右各留 8dp），上限 menuMaxWidth，再整体靠右对齐
-        val popupWidth = (maxWidth - 16.dp).coerceAtMost(menuMaxWidth)
-        val offsetX = (maxWidth - popupWidth - 8.dp).coerceAtLeast(0.dp)
-
+    Box(Modifier.fillMaxWidth()) {
         MaterialValueRow(
             title = title,
             summary = summary,
@@ -228,60 +266,30 @@ fun MaterialMenuRow(
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            offset = DpOffset(offsetX, 4.dp),
-            shape = RoundedCornerShape(20.dp),
-            containerColor = materialMenuContainerColor(),
-            tonalElevation = 3.dp,
-            shadowElevation = 6.dp,
+            shape = MaterialTheme.shapes.small,
         ) {
-            Column(
-                Modifier
-                    .width(popupWidth)
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                options.forEachIndexed { index, option ->
-                    val selected = index == selectedIndex
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(
-                                if (selected) {
-                                    MaterialTheme.colorScheme.secondaryContainer
-                                } else {
-                                    Color.Transparent
-                                }
-                            )
-                            .clickable {
-                                expanded = false
-                                onSelect(index)
-                            }
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (selected) {
+            options.forEachIndexed { index, option ->
+                DropdownMenuItem(
+                    text = { Text(option) },
+                    onClick = {
+                        expanded = false
+                        onSelect(index)
+                    },
+                    trailingIcon = if (index == selectedIndex) {
+                        {
                             Icon(
                                 painter = painterResource(
                                     com.github.kr328.clash.design.R.drawable.ic_outline_check_circle
                                 ),
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                tint = MaterialTheme.colorScheme.primary,
                             )
-                            Spacer(Modifier.size(10.dp))
                         }
-                        Text(
-                            text = option,
-                            fontSize = 15.sp,
-                            color = if (selected) {
-                                MaterialTheme.colorScheme.onSecondaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.onSurface
-                            },
-                        )
-                    }
-                }
+                    } else {
+                        null
+                    },
+                )
             }
         }
     }
@@ -301,11 +309,10 @@ fun MaterialLinkRow(
     onClick: () -> Unit,
 ) {
     ListItem(
-        headlineContent = { Text(title, fontSize = 15.sp) },
+        onClick = onClick,
         supportingContent = {
             Text(
                 text = url,
-                fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
@@ -320,8 +327,9 @@ fun MaterialLinkRow(
             )
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.clickable(onClick = onClick),
-    )
+    ) {
+        Text(title)
+    }
 }
 
 /** 带尾部动作按钮的行（例如「更新」）。 */
@@ -334,13 +342,12 @@ fun MaterialActionRow(
     onClick: () -> Unit,
 ) {
     ListItem(
-        headlineContent = { Text(title, fontSize = 16.sp) },
-        supportingContent = summary?.let { { Text(it, fontSize = 13.sp) } },
+        supportingContent = summary?.let { { Text(it) } },
         trailingContent = {
             IconButton(onClick = onClick, enabled = enabled) {
                 Icon(
                     painter = painterResource(icon),
-                    contentDescription = null,
+                    contentDescription = title,
                     modifier = Modifier.size(22.dp),
                     tint = if (enabled) {
                         MaterialTheme.colorScheme.primary
@@ -351,7 +358,9 @@ fun MaterialActionRow(
             }
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    )
+    ) {
+        Text(title)
+    }
 }
 
 /** 文本输入弹窗。 */
@@ -360,24 +369,27 @@ fun MaterialInputDialog(
     title: String,
     initial: String = "",
     hint: String = "",
-    errorText: String = "格式不正确",
+    errorText: String = "",
     validator: (String) -> Boolean = { true },
-    confirmText: String = "确定",
+    confirmText: String = "",
     multiline: Boolean = false,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
 ) {
-    val dialogContext = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
     var value by remember { mutableStateOf(initial) }
     var touched by remember { mutableStateOf(false) }
     val valid = validator(value)
+    val resolvedError = errorText.ifBlank {
+        context.getString(com.github.kr328.clash.design.R.string.invalid_format)
+    }
 
-    MaterialAppTheme(dark = dialogContext.isCouiDarkTheme()) {
-        androidx.compose.material3.AlertDialog(
+    MaterialAppTheme(dark = context.isCouiDarkTheme()) {
+        AlertDialog(
             onDismissRequest = onDismiss,
             title = { Text(title) },
             text = {
-                androidx.compose.material3.OutlinedTextField(
+                OutlinedTextField(
                     value = value,
                     onValueChange = {
                         value = it
@@ -389,23 +401,25 @@ fun MaterialInputDialog(
                     maxLines = if (multiline) 8 else 1,
                     isError = touched && !valid,
                     supportingText = if (touched && !valid) {
-                        { Text(errorText) }
+                        { Text(resolvedError) }
                     } else {
                         null
                     },
                     modifier = Modifier.fillMaxWidth(),
                 )
             },
-            containerColor = materialMenuContainerColor(),
-            shape = RoundedCornerShape(24.dp),
             confirmButton = {
-                androidx.compose.material3.TextButton(
+                TextButton(
                     onClick = { onConfirm(value) },
                     enabled = valid,
-                ) { Text(confirmText) }
+                ) {
+                    Text(confirmText.ifBlank { context.getString(com.github.kr328.clash.design.R.string.ok) })
+                }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = onDismiss) { Text("取消") }
+                TextButton(onClick = onDismiss) {
+                    Text(context.getString(com.github.kr328.clash.design.R.string.cancel))
+                }
             },
         )
     }
@@ -414,22 +428,19 @@ fun MaterialInputDialog(
 /** 加载弹窗。 */
 @Composable
 fun MaterialLoadingDialog(message: String) {
-    val dialogContext = androidx.compose.ui.platform.LocalContext.current
-    MaterialAppTheme(dark = dialogContext.isCouiDarkTheme()) {
-        androidx.compose.material3.AlertDialog(
+    val context = LocalContext.current
+    MaterialAppTheme(dark = context.isCouiDarkTheme()) {
+        AlertDialog(
             onDismissRequest = {},
-            containerColor = materialMenuContainerColor(),
-            shape = RoundedCornerShape(24.dp),
             text = {
-                androidx.compose.foundation.layout.Row(
+                Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    androidx.compose.material3.CircularProgressIndicator(
+                    CircularWavyProgressIndicator(
                         modifier = Modifier.size(24.dp),
-                        strokeWidth = 3.dp,
                     )
-                    Text(message, fontSize = 15.sp)
+                    Text(text = message, style = MaterialTheme.typography.bodyMedium)
                 }
             },
             confirmButton = {},
@@ -441,55 +452,58 @@ fun MaterialLoadingDialog(message: String) {
 @Composable
 fun MaterialQrCodeDialog(
     bitmap: android.graphics.Bitmap,
-    title: String = "分享二维码",
+    title: String? = null,
     onDismiss: () -> Unit,
 ) {
-    val dialogContext = androidx.compose.ui.platform.LocalContext.current
-    MaterialAppTheme(dark = dialogContext.isCouiDarkTheme()) {
-        androidx.compose.material3.AlertDialog(
+    val context = LocalContext.current
+    val resolvedTitle = title ?: context.getString(com.github.kr328.clash.design.R.string.share_qr_code)
+    MaterialAppTheme(dark = context.isCouiDarkTheme()) {
+        AlertDialog(
             onDismissRequest = onDismiss,
-            containerColor = materialMenuContainerColor(),
-            shape = RoundedCornerShape(24.dp),
-            title = { Text(title) },
+            title = { Text(resolvedTitle) },
             text = {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     androidx.compose.foundation.Image(
                         bitmap = bitmap.asImageBitmap(),
-                        contentDescription = null,
+                        contentDescription = resolvedTitle,
                         modifier = Modifier.size(240.dp),
                     )
                 }
             },
             confirmButton = {
-                androidx.compose.material3.TextButton(onClick = onDismiss) { Text("关闭") }
+                TextButton(onClick = onDismiss) {
+                    Text(context.getString(com.github.kr328.clash.design.R.string.close))
+                }
             },
         )
     }
 }
 
-/** 普通确认弹窗（删除等），底色与弹出菜单一致。 */
+/** 普通确认弹窗（删除等）。 */
 @Composable
 fun MaterialConfirmDialog(
     title: String,
     message: String,
-    confirmText: String = "确定",
-    dismissText: String = "取消",
+    confirmText: String = "",
+    dismissText: String = "",
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val dialogContext = androidx.compose.ui.platform.LocalContext.current
-    MaterialAppTheme(dark = dialogContext.isCouiDarkTheme()) {
-        androidx.compose.material3.AlertDialog(
+    val context = LocalContext.current
+    MaterialAppTheme(dark = context.isCouiDarkTheme()) {
+        AlertDialog(
             onDismissRequest = onDismiss,
             title = { Text(title) },
-            text = { Text(message, fontSize = 14.sp) },
-            containerColor = materialMenuContainerColor(),
-            shape = RoundedCornerShape(24.dp),
+            text = { Text(message, style = MaterialTheme.typography.bodyMedium) },
             confirmButton = {
-                androidx.compose.material3.TextButton(onClick = onConfirm) { Text(confirmText) }
+                TextButton(onClick = onConfirm) {
+                    Text(confirmText.ifBlank { context.getString(com.github.kr328.clash.design.R.string.ok) })
+                }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = onDismiss) { Text(dismissText) }
+                TextButton(onClick = onDismiss) {
+                    Text(dismissText.ifBlank { context.getString(com.github.kr328.clash.design.R.string.cancel) })
+                }
             },
         )
     }

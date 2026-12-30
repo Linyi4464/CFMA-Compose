@@ -5,22 +5,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.github.kr328.clash.design.model.LogFile
 import com.github.kr328.clash.design.ui.MaterialBottomSpacer
 import com.github.kr328.clash.design.ui.MaterialConfirmDialog
 import com.github.kr328.clash.design.ui.MaterialGroup
 import com.github.kr328.clash.design.ui.MaterialPageScaffold
-import com.github.kr328.clash.design.ui.MaterialRowDivider
+import com.github.kr328.clash.design.ui.MaterialTopBarIconButton
 import com.github.kr328.clash.design.ui.MaterialValueRow
 import com.github.kr328.clash.design.ui.isCouiDarkTheme
 
@@ -43,19 +39,16 @@ internal fun MaterialLogsScreen(
         dark = dark,
         onBack = onBack,
         actions = {
-            IconButton(onClick = onStartLogcat) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_baseline_assignment),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
-            IconButton(onClick = onDeleteAll) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_baseline_clear_all),
-                    contentDescription = null,
-                )
-            }
+            MaterialTopBarIconButton(
+                icon = R.drawable.ic_baseline_assignment,
+                contentDescription = context.getString(R.string.logcat),
+                onClick = onStartLogcat,
+            )
+            MaterialTopBarIconButton(
+                icon = R.drawable.ic_baseline_clear_all,
+                contentDescription = context.getString(R.string.delete_all_logs),
+                onClick = onDeleteAll,
+            )
         },
     ) { padding ->
         Column(
@@ -68,7 +61,7 @@ internal fun MaterialLogsScreen(
                 Text(
                     text = context.getString(R.string.proxy_empty_tips),
                     modifier = Modifier.padding(16.dp),
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
@@ -76,13 +69,14 @@ internal fun MaterialLogsScreen(
                     context.getString(R.string.logs)
                 )
                 MaterialGroup {
-                    logs.forEachIndexed { index, file ->
-                        if (index > 0) MaterialRowDivider()
-                        MaterialValueRow(
-                            title = file.fileName,
-                            summary = file.date.toString(),
-                            onClick = { onOpen(file) },
-                        )
+                    logs.forEach { file ->
+                        row {
+                            MaterialValueRow(
+                                title = file.fileName,
+                                summary = file.date.toString(),
+                                onClick = { onOpen(file) },
+                            )
+                        }
                     }
                 }
             }

@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -35,11 +33,10 @@ import com.github.kr328.clash.design.ui.MaterialGroup
 import com.github.kr328.clash.design.ui.MaterialInputDialog
 import com.github.kr328.clash.design.ui.MaterialMenuRow
 import com.github.kr328.clash.design.ui.MaterialPageScaffold
-import com.github.kr328.clash.design.ui.MaterialRowDivider
 import com.github.kr328.clash.design.ui.MaterialSection
+import com.github.kr328.clash.design.ui.MaterialTopBarIconButton
 import com.github.kr328.clash.design.ui.MaterialValueRow
 import com.github.kr328.clash.design.ui.isCouiDarkTheme
-import com.github.kr328.clash.design.ui.materialMenuContainerColor
 
 /** Material You 版本的「Meta 特性」。 */
 @Composable
@@ -73,13 +70,11 @@ internal fun MaterialMetaFeatureScreen(
         dark = dark,
         onBack = onBack,
         actions = {
-            androidx.compose.material3.IconButton(onClick = onReset) {
-                androidx.compose.material3.Icon(
-                    painter = androidx.compose.ui.res.painterResource(R.drawable.ic_baseline_restore),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
+            MaterialTopBarIconButton(
+                icon = R.drawable.ic_baseline_restore,
+                contentDescription = context.getString(R.string.reset),
+                onClick = onReset,
+            )
         },
     ) { padding ->
         Column(
@@ -91,195 +86,223 @@ internal fun MaterialMetaFeatureScreen(
             MaterialSection(context.getString(R.string.age_key_category))
 
             MaterialGroup {
-                MaterialValueRow(
-                    title = context.getString(R.string.age_key_type_x25519),
-                    summary = context.getString(R.string.age_key_generate_summary),
-                    onClick = { onEditAgeHelper(false) },
-                )
-                MaterialRowDivider()
-                MaterialValueRow(
-                    title = context.getString(R.string.age_key_type_hybrid),
-                    summary = context.getString(R.string.age_key_generate_summary),
-                    onClick = { onEditAgeHelper(true) },
-                )
+                row {
+                    MaterialValueRow(
+                        title = context.getString(R.string.age_key_type_x25519),
+                        summary = context.getString(R.string.age_key_generate_summary),
+                        onClick = { onEditAgeHelper(false) },
+                    )
+                }
+                row {
+                    MaterialValueRow(
+                        title = context.getString(R.string.age_key_type_hybrid),
+                        summary = context.getString(R.string.age_key_generate_summary),
+                        onClick = { onEditAgeHelper(true) },
+                    )
+                }
             }
 
             MaterialSection(context.getString(R.string.settings))
 
             MaterialGroup {
-                MaterialTriRow(
-                    title = context.getString(R.string.unified_delay),
-                    value = configuration.unifiedDelay,
-                    options = triOptions,
-                ) { configuration.unifiedDelay = it; invalidate() }
-                MaterialRowDivider()
-                MaterialTriRow(
-                    title = context.getString(R.string.geodata_mode),
-                    value = configuration.geodataMode,
-                    options = triOptions,
-                ) { configuration.geodataMode = it; invalidate() }
-                MaterialRowDivider()
-                MaterialTriRow(
-                    title = context.getString(R.string.tcp_concurrent),
-                    value = configuration.tcpConcurrent,
-                    options = triOptions,
-                ) { configuration.tcpConcurrent = it; invalidate() }
-                MaterialRowDivider()
-                MaterialMenuRow(
-                    title = context.getString(R.string.find_process_mode),
-                    options = listOf(
-                        context.getString(R.string.dont_modify),
-                        context.getString(R.string.off),
-                        context.getString(R.string.strict),
-                        context.getString(R.string.always),
-                    ),
-                    selectedIndex = when (configuration.findProcessMode) {
-                        null -> 0
-                        ConfigurationOverride.FindProcessMode.Off -> 1
-                        ConfigurationOverride.FindProcessMode.Strict -> 2
-                        ConfigurationOverride.FindProcessMode.Always -> 3
-                        else -> 0
-                    },
-                    value = when (configuration.findProcessMode) {
-                        null -> context.getString(R.string.dont_modify)
-                        ConfigurationOverride.FindProcessMode.Off -> context.getString(R.string.off)
-                        ConfigurationOverride.FindProcessMode.Strict ->
-                            context.getString(R.string.strict)
-                        ConfigurationOverride.FindProcessMode.Always ->
-                            context.getString(R.string.always)
-                        else -> context.getString(R.string.dont_modify)
-                    },
-                ) { index ->
-                    configuration.findProcessMode = when (index) {
-                        1 -> ConfigurationOverride.FindProcessMode.Off
-                        2 -> ConfigurationOverride.FindProcessMode.Strict
-                        3 -> ConfigurationOverride.FindProcessMode.Always
-                        else -> null
+                row {
+                    MaterialTriRow(
+                        title = context.getString(R.string.unified_delay),
+                        value = configuration.unifiedDelay,
+                        options = triOptions,
+                    ) { configuration.unifiedDelay = it; invalidate() }
+                }
+                row {
+                    MaterialTriRow(
+                        title = context.getString(R.string.geodata_mode),
+                        value = configuration.geodataMode,
+                        options = triOptions,
+                    ) { configuration.geodataMode = it; invalidate() }
+                }
+                row {
+                    MaterialTriRow(
+                        title = context.getString(R.string.tcp_concurrent),
+                        value = configuration.tcpConcurrent,
+                        options = triOptions,
+                    ) { configuration.tcpConcurrent = it; invalidate() }
+                }
+                row {
+                    MaterialMenuRow(
+                        title = context.getString(R.string.find_process_mode),
+                        options = listOf(
+                            context.getString(R.string.dont_modify),
+                            context.getString(R.string.off),
+                            context.getString(R.string.strict),
+                            context.getString(R.string.always),
+                        ),
+                        selectedIndex = when (configuration.findProcessMode) {
+                            null -> 0
+                            ConfigurationOverride.FindProcessMode.Off -> 1
+                            ConfigurationOverride.FindProcessMode.Strict -> 2
+                            ConfigurationOverride.FindProcessMode.Always -> 3
+                            else -> 0
+                        },
+                        value = when (configuration.findProcessMode) {
+                            null -> context.getString(R.string.dont_modify)
+                            ConfigurationOverride.FindProcessMode.Off -> context.getString(R.string.off)
+                            ConfigurationOverride.FindProcessMode.Strict ->
+                                context.getString(R.string.strict)
+                            ConfigurationOverride.FindProcessMode.Always ->
+                                context.getString(R.string.always)
+                            else -> context.getString(R.string.dont_modify)
+                        },
+                    ) { index ->
+                        configuration.findProcessMode = when (index) {
+                            1 -> ConfigurationOverride.FindProcessMode.Off
+                            2 -> ConfigurationOverride.FindProcessMode.Strict
+                            3 -> ConfigurationOverride.FindProcessMode.Always
+                            else -> null
+                        }
+                        invalidate()
                     }
-                    invalidate()
                 }
             }
 
             MaterialSection(context.getString(R.string.sniffer_setting))
 
             MaterialGroup {
-                MaterialTriRow(
-                    title = context.getString(R.string.strategy),
-                    value = configuration.sniffer.enable,
-                    options = triOptions,
-                ) { configuration.sniffer.enable = it; invalidate() }
-                MaterialRowDivider()
-                MaterialLinesRow(
-                    title = context.getString(R.string.sniff_http_ports),
-                    value = configuration.sniffer.sniff.http.ports,
-                    enabled = snifferEnabled,
-                ) { configuration.sniffer.sniff.http.ports = it; invalidate() }
-                MaterialRowDivider()
-                MaterialTriRow(
-                    title = context.getString(R.string.sniff_http_override_destination),
-                    value = configuration.sniffer.sniff.http.overrideDestination,
-                    options = triOptions,
-                    enabled = snifferEnabled,
-                ) { configuration.sniffer.sniff.http.overrideDestination = it; invalidate() }
-                MaterialRowDivider()
-                MaterialLinesRow(
-                    title = context.getString(R.string.sniff_tls_ports),
-                    value = configuration.sniffer.sniff.tls.ports,
-                    enabled = snifferEnabled,
-                ) { configuration.sniffer.sniff.tls.ports = it; invalidate() }
-                MaterialRowDivider()
-                MaterialTriRow(
-                    title = context.getString(R.string.sniff_tls_override_destination),
-                    value = configuration.sniffer.sniff.tls.overrideDestination,
-                    options = triOptions,
-                    enabled = snifferEnabled,
-                ) { configuration.sniffer.sniff.tls.overrideDestination = it; invalidate() }
-                MaterialRowDivider()
-                MaterialLinesRow(
-                    title = context.getString(R.string.sniff_quic_ports),
-                    value = configuration.sniffer.sniff.quic.ports,
-                    enabled = snifferEnabled,
-                ) { configuration.sniffer.sniff.quic.ports = it; invalidate() }
-                MaterialRowDivider()
-                MaterialTriRow(
-                    title = context.getString(R.string.sniff_quic_override_destination),
-                    value = configuration.sniffer.sniff.quic.overrideDestination,
-                    options = triOptions,
-                    enabled = snifferEnabled,
-                ) { configuration.sniffer.sniff.quic.overrideDestination = it; invalidate() }
-                MaterialRowDivider()
-                MaterialTriRow(
-                    title = context.getString(R.string.force_dns_mapping),
-                    value = configuration.sniffer.forceDnsMapping,
-                    options = triOptions,
-                    enabled = snifferEnabled,
-                ) { configuration.sniffer.forceDnsMapping = it; invalidate() }
-                MaterialRowDivider()
-                MaterialTriRow(
-                    title = context.getString(R.string.parse_pure_ip),
-                    value = configuration.sniffer.parsePureIp,
-                    options = triOptions,
-                    enabled = snifferEnabled,
-                ) { configuration.sniffer.parsePureIp = it; invalidate() }
-                MaterialRowDivider()
-                MaterialTriRow(
-                    title = context.getString(R.string.override_destination),
-                    value = configuration.sniffer.overrideDestination,
-                    options = triOptions,
-                    enabled = snifferEnabled,
-                ) { configuration.sniffer.overrideDestination = it; invalidate() }
-                MaterialRowDivider()
-                MaterialLinesRow(
-                    title = context.getString(R.string.force_domain),
-                    value = configuration.sniffer.forceDomain,
-                    enabled = snifferEnabled,
-                ) { configuration.sniffer.forceDomain = it; invalidate() }
-                MaterialRowDivider()
-                MaterialLinesRow(
-                    title = context.getString(R.string.skip_domain),
-                    value = configuration.sniffer.skipDomain,
-                    enabled = snifferEnabled,
-                ) { configuration.sniffer.skipDomain = it; invalidate() }
-                MaterialRowDivider()
-                MaterialLinesRow(
-                    title = context.getString(R.string.skip_src_address),
-                    value = configuration.sniffer.skipSrcAddress,
-                    enabled = snifferEnabled,
-                ) { configuration.sniffer.skipSrcAddress = it; invalidate() }
-                MaterialRowDivider()
-                MaterialLinesRow(
-                    title = context.getString(R.string.skip_dst_address),
-                    value = configuration.sniffer.skipDstAddress,
-                    enabled = snifferEnabled,
-                ) { configuration.sniffer.skipDstAddress = it; invalidate() }
+                row {
+                    MaterialTriRow(
+                        title = context.getString(R.string.strategy),
+                        value = configuration.sniffer.enable,
+                        options = triOptions,
+                    ) { configuration.sniffer.enable = it; invalidate() }
+                }
+                row {
+                    MaterialLinesRow(
+                        title = context.getString(R.string.sniff_http_ports),
+                        value = configuration.sniffer.sniff.http.ports,
+                        enabled = snifferEnabled,
+                    ) { configuration.sniffer.sniff.http.ports = it; invalidate() }
+                }
+                row {
+                    MaterialTriRow(
+                        title = context.getString(R.string.sniff_http_override_destination),
+                        value = configuration.sniffer.sniff.http.overrideDestination,
+                        options = triOptions,
+                        enabled = snifferEnabled,
+                    ) { configuration.sniffer.sniff.http.overrideDestination = it; invalidate() }
+                }
+                row {
+                    MaterialLinesRow(
+                        title = context.getString(R.string.sniff_tls_ports),
+                        value = configuration.sniffer.sniff.tls.ports,
+                        enabled = snifferEnabled,
+                    ) { configuration.sniffer.sniff.tls.ports = it; invalidate() }
+                }
+                row {
+                    MaterialTriRow(
+                        title = context.getString(R.string.sniff_tls_override_destination),
+                        value = configuration.sniffer.sniff.tls.overrideDestination,
+                        options = triOptions,
+                        enabled = snifferEnabled,
+                    ) { configuration.sniffer.sniff.tls.overrideDestination = it; invalidate() }
+                }
+                row {
+                    MaterialLinesRow(
+                        title = context.getString(R.string.sniff_quic_ports),
+                        value = configuration.sniffer.sniff.quic.ports,
+                        enabled = snifferEnabled,
+                    ) { configuration.sniffer.sniff.quic.ports = it; invalidate() }
+                }
+                row {
+                    MaterialTriRow(
+                        title = context.getString(R.string.sniff_quic_override_destination),
+                        value = configuration.sniffer.sniff.quic.overrideDestination,
+                        options = triOptions,
+                        enabled = snifferEnabled,
+                    ) { configuration.sniffer.sniff.quic.overrideDestination = it; invalidate() }
+                }
+                row {
+                    MaterialTriRow(
+                        title = context.getString(R.string.force_dns_mapping),
+                        value = configuration.sniffer.forceDnsMapping,
+                        options = triOptions,
+                        enabled = snifferEnabled,
+                    ) { configuration.sniffer.forceDnsMapping = it; invalidate() }
+                }
+                row {
+                    MaterialTriRow(
+                        title = context.getString(R.string.parse_pure_ip),
+                        value = configuration.sniffer.parsePureIp,
+                        options = triOptions,
+                        enabled = snifferEnabled,
+                    ) { configuration.sniffer.parsePureIp = it; invalidate() }
+                }
+                row {
+                    MaterialTriRow(
+                        title = context.getString(R.string.override_destination),
+                        value = configuration.sniffer.overrideDestination,
+                        options = triOptions,
+                        enabled = snifferEnabled,
+                    ) { configuration.sniffer.overrideDestination = it; invalidate() }
+                }
+                row {
+                    MaterialLinesRow(
+                        title = context.getString(R.string.force_domain),
+                        value = configuration.sniffer.forceDomain,
+                        enabled = snifferEnabled,
+                    ) { configuration.sniffer.forceDomain = it; invalidate() }
+                }
+                row {
+                    MaterialLinesRow(
+                        title = context.getString(R.string.skip_domain),
+                        value = configuration.sniffer.skipDomain,
+                        enabled = snifferEnabled,
+                    ) { configuration.sniffer.skipDomain = it; invalidate() }
+                }
+                row {
+                    MaterialLinesRow(
+                        title = context.getString(R.string.skip_src_address),
+                        value = configuration.sniffer.skipSrcAddress,
+                        enabled = snifferEnabled,
+                    ) { configuration.sniffer.skipSrcAddress = it; invalidate() }
+                }
+                row {
+                    MaterialLinesRow(
+                        title = context.getString(R.string.skip_dst_address),
+                        value = configuration.sniffer.skipDstAddress,
+                        enabled = snifferEnabled,
+                    ) { configuration.sniffer.skipDstAddress = it; invalidate() }
+                }
             }
 
             MaterialSection(context.getString(R.string.geox_files))
 
             MaterialGroup {
-                MaterialValueRow(
-                    title = context.getString(R.string.import_geoip_file),
-                    summary = context.getString(R.string.press_to_import),
-                    onClick = { onRequest(MetaFeatureSettingsDesign.Request.ImportGeoIp) },
-                )
-                MaterialRowDivider()
-                MaterialValueRow(
-                    title = context.getString(R.string.import_geosite_file),
-                    summary = context.getString(R.string.press_to_import),
-                    onClick = { onRequest(MetaFeatureSettingsDesign.Request.ImportGeoSite) },
-                )
-                MaterialRowDivider()
-                MaterialValueRow(
-                    title = context.getString(R.string.import_country_file),
-                    summary = context.getString(R.string.press_to_import),
-                    onClick = { onRequest(MetaFeatureSettingsDesign.Request.ImportCountry) },
-                )
-                MaterialRowDivider()
-                MaterialValueRow(
-                    title = context.getString(R.string.import_asn_file),
-                    summary = context.getString(R.string.press_to_import),
-                    onClick = { onRequest(MetaFeatureSettingsDesign.Request.ImportASN) },
-                )
+                row {
+                    MaterialValueRow(
+                        title = context.getString(R.string.import_geoip_file),
+                        summary = context.getString(R.string.press_to_import),
+                        onClick = { onRequest(MetaFeatureSettingsDesign.Request.ImportGeoIp) },
+                    )
+                }
+                row {
+                    MaterialValueRow(
+                        title = context.getString(R.string.import_geosite_file),
+                        summary = context.getString(R.string.press_to_import),
+                        onClick = { onRequest(MetaFeatureSettingsDesign.Request.ImportGeoSite) },
+                    )
+                }
+                row {
+                    MaterialValueRow(
+                        title = context.getString(R.string.import_country_file),
+                        summary = context.getString(R.string.press_to_import),
+                        onClick = { onRequest(MetaFeatureSettingsDesign.Request.ImportCountry) },
+                    )
+                }
+                row {
+                    MaterialValueRow(
+                        title = context.getString(R.string.import_asn_file),
+                        summary = context.getString(R.string.press_to_import),
+                        onClick = { onRequest(MetaFeatureSettingsDesign.Request.ImportASN) },
+                    )
+                }
             }
 
             MaterialBottomSpacer()
@@ -401,8 +424,6 @@ private fun MaterialAgeKeyDialog(
                     )
                 )
             },
-            containerColor = materialMenuContainerColor(),
-            shape = RoundedCornerShape(24.dp),
             text = {
                 Column {
                     OutlinedTextField(
@@ -430,12 +451,12 @@ private fun MaterialAgeKeyDialog(
                                 secret = pair.secretKey
                                 public = pair.publicKey
                             }
-                        ) { Text(context.getString(R.string.age_key_generate), fontSize = 13.sp) }
+                            ) { Text(context.getString(R.string.age_key_generate)) }
                         TextButton(
                             onClick = {
                                 public = Clash.toPublicKeys(secret).firstOrNull() ?: ""
                             }
-                        ) { Text(context.getString(R.string.age_key_to_public), fontSize = 13.sp) }
+                        ) { Text(context.getString(R.string.age_key_to_public)) }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         TextButton(
@@ -446,7 +467,6 @@ private fun MaterialAgeKeyDialog(
                             Text(
                                 context.getString(R.string.age_key_copy) + " " +
                                     context.getString(R.string.age_secret_key),
-                                fontSize = 13.sp,
                             )
                         }
                         TextButton(
@@ -457,14 +477,13 @@ private fun MaterialAgeKeyDialog(
                             Text(
                                 context.getString(R.string.age_key_copy) + " " +
                                     context.getString(R.string.age_public_key),
-                                fontSize = 13.sp,
                             )
                         }
                     }
                 }
             },
             confirmButton = {
-                Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
+                TextButton(onClick = onDismiss) {
                     Text(context.getString(R.string.close))
                 }
             },

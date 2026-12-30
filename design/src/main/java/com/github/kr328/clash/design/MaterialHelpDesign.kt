@@ -12,12 +12,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.github.kr328.clash.design.ui.MaterialBottomSpacer
 import com.github.kr328.clash.design.ui.MaterialGroup
 import com.github.kr328.clash.design.ui.MaterialLinkRow
 import com.github.kr328.clash.design.ui.MaterialPageScaffold
-import com.github.kr328.clash.design.ui.MaterialRowDivider
 import com.github.kr328.clash.design.ui.MaterialSection
 import com.github.kr328.clash.design.ui.isCouiDarkTheme
 
@@ -47,36 +45,42 @@ internal fun MaterialHelpScreen(
                     android.text.Html.FROM_HTML_MODE_LEGACY,
                 ).toString(),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             MaterialSection(context.getString(R.string.document))
 
             MaterialGroup {
-                MaterialLinkRow(
-                    title = context.getString(R.string.clash_wiki),
-                    url = context.getString(R.string.clash_wiki_url),
-                ) { openLink(Uri.parse(context.getString(R.string.clash_wiki_url))) }
-                MaterialRowDivider()
-                MaterialLinkRow(
-                    title = context.getString(R.string.clash_meta_wiki),
-                    url = context.getString(R.string.clash_meta_wiki_url),
-                ) { openLink(Uri.parse(context.getString(R.string.clash_meta_wiki_url))) }
+                row {
+                    MaterialLinkRow(
+                        title = context.getString(R.string.clash_wiki),
+                        url = context.getString(R.string.clash_wiki_url),
+                    ) { openLink(Uri.parse(context.getString(R.string.clash_wiki_url))) }
+                }
+                row {
+                    MaterialLinkRow(
+                        title = context.getString(R.string.clash_meta_wiki),
+                        url = context.getString(R.string.clash_meta_wiki_url),
+                    ) { openLink(Uri.parse(context.getString(R.string.clash_meta_wiki_url))) }
+                }
             }
 
             MaterialSection(context.getString(R.string.sources))
 
             MaterialGroup {
-                MaterialLinkRow(
-                    title = context.getString(R.string.clash_meta_core),
-                    url = context.getString(R.string.clash_meta_core_url),
-                ) { openLink(Uri.parse(context.getString(R.string.clash_meta_core_url))) }
-                MaterialRowDivider()
-                MaterialLinkRow(
-                    title = context.getString(R.string.clash_meta_for_android),
-                    url = context.getString(R.string.meta_github_url),
-                ) { openLink(Uri.parse(context.getString(R.string.meta_github_url))) }
+                row {
+                    MaterialLinkRow(
+                        title = context.getString(R.string.clash_meta_core),
+                        url = context.getString(R.string.clash_meta_core_url),
+                    ) { openLink(Uri.parse(context.getString(R.string.clash_meta_core_url))) }
+                }
+                row {
+                    MaterialLinkRow(
+                        title = context.getString(R.string.clash_meta_for_android),
+                        url = context.getString(R.string.meta_github_url),
+                    ) { openLink(Uri.parse(context.getString(R.string.meta_github_url))) }
+                }
             }
 
             MaterialBottomSpacer()

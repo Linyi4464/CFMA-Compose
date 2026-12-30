@@ -14,7 +14,6 @@ import com.github.kr328.clash.design.ui.MaterialBottomSpacer
 import com.github.kr328.clash.design.ui.MaterialGroup
 import com.github.kr328.clash.design.ui.MaterialMenuRow
 import com.github.kr328.clash.design.ui.MaterialPageScaffold
-import com.github.kr328.clash.design.ui.MaterialRowDivider
 import com.github.kr328.clash.design.ui.MaterialSection
 import com.github.kr328.clash.design.ui.MaterialSwitchRow
 import com.github.kr328.clash.design.ui.MaterialValueRow
@@ -56,108 +55,119 @@ internal fun MaterialAppSettingsScreen(
                 .padding(padding)
                 .verticalScroll(scroll)
         ) {
-            MaterialSection("通用")
+            MaterialSection(context.getString(R.string.general))
 
             MaterialGroup {
-                MaterialSwitchRow(
-                    title = context.getString(R.string.auto_restart),
-                    summary = context.getString(R.string.allow_clash_auto_restart),
-                    checked = autoRestart,
-                    onCheckedChange = onAutoRestart,
-                )
-                MaterialRowDivider()
-                MaterialSwitchRow(
-                    title = context.getString(R.string.show_traffic_summary),
-                    checked = dynamicNotification,
-                    onCheckedChange = onDynamicNotification,
-                )
+                row {
+                    MaterialSwitchRow(
+                        title = context.getString(R.string.auto_restart),
+                        summary = context.getString(R.string.allow_clash_auto_restart),
+                        checked = autoRestart,
+                        onCheckedChange = onAutoRestart,
+                    )
+                }
+                row {
+                    MaterialSwitchRow(
+                        title = context.getString(R.string.show_traffic_summary),
+                        checked = dynamicNotification,
+                        onCheckedChange = onDynamicNotification,
+                    )
+                }
             }
 
-            MaterialSection("界面")
+            MaterialSection(context.getString(R.string.interface_))
 
             MaterialGroup {
-                MaterialMenuRow(
-                    title = context.getString(R.string.ui_style),
-                    options = listOf("COUI (ColorOS)", "Miuix", "Material You"),
-                    selectedIndex = when (uiStyle) {
-                        UiStyle.Coui -> 0
-                        UiStyle.Miuix -> 1
-                        UiStyle.Material -> 2
-                    },
-                    value = when (uiStyle) {
-                        UiStyle.Coui -> "COUI"
-                        UiStyle.Miuix -> "Miuix"
-                        UiStyle.Material -> "Material You"
-                    },
-                    onSelect = { index ->
-                        onUiStyle(
-                            when (index) {
-                                1 -> UiStyle.Miuix
-                                2 -> UiStyle.Material
-                                else -> UiStyle.Coui
-                            }
-                        )
-                    },
-                )
-                MaterialRowDivider()
-                MaterialMenuRow(
-                    title = context.getString(R.string.dark_mode),
-                    options = listOf(
-                        context.getString(R.string.follow_system_android_10),
-                        context.getString(R.string.always_light),
-                        context.getString(R.string.always_dark),
-                    ),
-                    selectedIndex = when (darkMode) {
-                        DarkMode.Auto -> 0
-                        DarkMode.ForceLight -> 1
-                        DarkMode.ForceDark -> 2
-                    },
-                    value = when (darkMode) {
-                        DarkMode.Auto -> context.getString(R.string.follow_system_android_10)
-                        DarkMode.ForceLight -> context.getString(R.string.always_light)
-                        DarkMode.ForceDark -> context.getString(R.string.always_dark)
-                    },
-                    onSelect = { index ->
-                        onDarkMode(
-                            when (index) {
-                                1 -> DarkMode.ForceLight
-                                2 -> DarkMode.ForceDark
-                                else -> DarkMode.Auto
-                            }
-                        )
-                    },
-                )
-                MaterialRowDivider()
-                MaterialSwitchRow(
-                    title = context.getString(R.string.hide_app_icon_title),
-                    summary = context.getString(R.string.hide_app_icon_desc),
-                    checked = hideAppIcon,
-                    onCheckedChange = onHideAppIcon,
-                )
-                MaterialRowDivider()
-                MaterialSwitchRow(
-                    title = context.getString(R.string.hide_from_recents_title),
-                    checked = hideFromRecents,
-                    onCheckedChange = onHideFromRecents,
-                )
-                MaterialRowDivider()
-                MaterialSwitchRow(
-                    title = context.getString(R.string.diagnostic_logs),
-                    summary = context.getString(R.string.diagnostic_logs_summary),
-                    checked = diagnosticLogs,
-                    onCheckedChange = onDiagnosticLogs,
-                )
+                row {
+                    MaterialMenuRow(
+                        title = context.getString(R.string.ui_style),
+                        options = listOf("COUI (ColorOS)", "Miuix", "Material You"),
+                        selectedIndex = when (uiStyle) {
+                            UiStyle.Coui -> 0
+                            UiStyle.Miuix -> 1
+                            UiStyle.Material -> 2
+                        },
+                        value = when (uiStyle) {
+                            UiStyle.Coui -> "COUI"
+                            UiStyle.Miuix -> "Miuix"
+                            UiStyle.Material -> "Material You"
+                        },
+                        onSelect = { index ->
+                            onUiStyle(
+                                when (index) {
+                                    1 -> UiStyle.Miuix
+                                    2 -> UiStyle.Material
+                                    else -> UiStyle.Coui
+                                }
+                            )
+                        },
+                    )
+                }
+                row {
+                    MaterialMenuRow(
+                        title = context.getString(R.string.dark_mode),
+                        options = listOf(
+                            context.getString(R.string.follow_system_android_10),
+                            context.getString(R.string.always_light),
+                            context.getString(R.string.always_dark),
+                        ),
+                        selectedIndex = when (darkMode) {
+                            DarkMode.Auto -> 0
+                            DarkMode.ForceLight -> 1
+                            DarkMode.ForceDark -> 2
+                        },
+                        value = when (darkMode) {
+                            DarkMode.Auto -> context.getString(R.string.follow_system_android_10)
+                            DarkMode.ForceLight -> context.getString(R.string.always_light)
+                            DarkMode.ForceDark -> context.getString(R.string.always_dark)
+                        },
+                        onSelect = { index ->
+                            onDarkMode(
+                                when (index) {
+                                    1 -> DarkMode.ForceLight
+                                    2 -> DarkMode.ForceDark
+                                    else -> DarkMode.Auto
+                                }
+                            )
+                        },
+                    )
+                }
+                row {
+                    MaterialSwitchRow(
+                        title = context.getString(R.string.hide_app_icon_title),
+                        summary = context.getString(R.string.hide_app_icon_desc),
+                        checked = hideAppIcon,
+                        onCheckedChange = onHideAppIcon,
+                    )
+                }
+                row {
+                    MaterialSwitchRow(
+                        title = context.getString(R.string.hide_from_recents_title),
+                        checked = hideFromRecents,
+                        onCheckedChange = onHideFromRecents,
+                    )
+                }
+                row {
+                    MaterialSwitchRow(
+                        title = context.getString(R.string.diagnostic_logs),
+                        summary = context.getString(R.string.diagnostic_logs_summary),
+                        checked = diagnosticLogs,
+                        onCheckedChange = onDiagnosticLogs,
+                    )
+                }
             }
 
             if (uiStyle == UiStyle.Miuix) {
                 MaterialSection("Miuix")
 
                 MaterialGroup {
-                    MaterialValueRow(
-                        title = "Miuix 设置",
-                        summary = "底栏样式与动态取色",
-                        onClick = onOpenMiuixSettings,
-                    )
+                    row {
+                        MaterialValueRow(
+                            title = "Miuix 设置",
+                            summary = "底栏样式与动态取色",
+                            onClick = onOpenMiuixSettings,
+                        )
+                    }
                 }
             }
 
@@ -220,83 +230,94 @@ internal fun MaterialNetworkSettingsScreen(
             MaterialSection(context.getString(R.string.vpn_service_options))
 
             MaterialGroup {
-                MaterialSwitchRow(
-                    title = "Enable VPN",
-                    checked = enableVpn,
-                    onCheckedChange = onEnableVpn,
-                )
-                MaterialRowDivider()
-                MaterialSwitchRow(
-                    title = context.getString(R.string.bypass_private_network),
-                    summary = context.getString(R.string.bypass_private_network_summary),
-                    checked = bypassPrivateNetwork,
-                    enabled = dependenciesEnabled,
-                    onCheckedChange = onBypass,
-                )
-                MaterialRowDivider()
-                MaterialSwitchRow(
-                    title = context.getString(R.string.dns_hijacking),
-                    summary = context.getString(R.string.dns_hijacking_summary),
-                    checked = dnsHijacking,
-                    enabled = dependenciesEnabled,
-                    onCheckedChange = onDnsHijacking,
-                )
-                MaterialRowDivider()
-                MaterialSwitchRow(
-                    title = context.getString(R.string.allow_bypass),
-                    summary = context.getString(R.string.allow_bypass_summary),
-                    checked = allowBypass,
-                    enabled = dependenciesEnabled,
-                    onCheckedChange = onAllowBypass,
-                )
-                MaterialRowDivider()
-                MaterialSwitchRow(
-                    title = context.getString(R.string.allow_ipv6),
-                    summary = context.getString(R.string.allow_ipv6_summary),
-                    checked = allowIpv6,
-                    enabled = dependenciesEnabled,
-                    onCheckedChange = onAllowIpv6,
-                )
-                if (android.os.Build.VERSION.SDK_INT >= 29) {
-                    MaterialRowDivider()
+                row {
                     MaterialSwitchRow(
-                        title = context.getString(R.string.system_proxy),
-                        summary = context.getString(R.string.system_proxy_summary),
-                        checked = systemProxy,
-                        enabled = dependenciesEnabled,
-                        onCheckedChange = onSystemProxy,
+                        title = "Enable VPN",
+                        checked = enableVpn,
+                        onCheckedChange = onEnableVpn,
                     )
                 }
-                MaterialRowDivider()
-                MaterialMenuRow(
-                    title = context.getString(R.string.tun_stack_mode),
-                    options = stackItems.map { it.second },
-                    selectedIndex = stackItems.indexOfFirst { it.first == tunStack }.coerceAtLeast(0),
-                    value = stackItems.firstOrNull { it.first == tunStack }?.second ?: tunStack,
-                    enabled = dependenciesEnabled,
-                    onSelect = { index -> onTunStack(stackItems[index].first) },
-                )
+                row {
+                    MaterialSwitchRow(
+                        title = context.getString(R.string.bypass_private_network),
+                        summary = context.getString(R.string.bypass_private_network_summary),
+                        checked = bypassPrivateNetwork,
+                        enabled = dependenciesEnabled,
+                        onCheckedChange = onBypass,
+                    )
+                }
+                row {
+                    MaterialSwitchRow(
+                        title = context.getString(R.string.dns_hijacking),
+                        summary = context.getString(R.string.dns_hijacking_summary),
+                        checked = dnsHijacking,
+                        enabled = dependenciesEnabled,
+                        onCheckedChange = onDnsHijacking,
+                    )
+                }
+                row {
+                    MaterialSwitchRow(
+                        title = context.getString(R.string.allow_bypass),
+                        summary = context.getString(R.string.allow_bypass_summary),
+                        checked = allowBypass,
+                        enabled = dependenciesEnabled,
+                        onCheckedChange = onAllowBypass,
+                    )
+                }
+                row {
+                    MaterialSwitchRow(
+                        title = context.getString(R.string.allow_ipv6),
+                        summary = context.getString(R.string.allow_ipv6_summary),
+                        checked = allowIpv6,
+                        enabled = dependenciesEnabled,
+                        onCheckedChange = onAllowIpv6,
+                    )
+                }
+                if (android.os.Build.VERSION.SDK_INT >= 29) {
+                    row {
+                        MaterialSwitchRow(
+                            title = context.getString(R.string.system_proxy),
+                            summary = context.getString(R.string.system_proxy_summary),
+                            checked = systemProxy,
+                            enabled = dependenciesEnabled,
+                            onCheckedChange = onSystemProxy,
+                        )
+                    }
+                }
+                row {
+                    MaterialMenuRow(
+                        title = context.getString(R.string.tun_stack_mode),
+                        options = stackItems.map { it.second },
+                        selectedIndex = stackItems.indexOfFirst { it.first == tunStack }.coerceAtLeast(0),
+                        value = stackItems.firstOrNull { it.first == tunStack }?.second ?: tunStack,
+                        enabled = dependenciesEnabled,
+                        onSelect = { index -> onTunStack(stackItems[index].first) },
+                    )
+                }
             }
 
             MaterialSection(context.getString(R.string.access_control))
 
             MaterialGroup {
-                MaterialMenuRow(
-                    title = context.getString(R.string.access_control_mode),
-                    options = accessItems.map { it.second },
-                    selectedIndex = accessItems.indexOfFirst { it.first == accessControlMode }
-                        .coerceAtLeast(0),
-                    value = accessItems.firstOrNull { it.first == accessControlMode }?.second
-                        ?: accessControlMode.name,
-                    enabled = dependenciesEnabled,
-                    onSelect = { index -> onAccessControl(accessItems[index].first) },
-                )
-                MaterialRowDivider()
-                MaterialValueRow(
-                    title = context.getString(R.string.access_control_packages),
-                    summary = context.getString(R.string.access_control_packages_summary),
-                    onClick = onAccessControlList,
-                )
+                row {
+                    MaterialMenuRow(
+                        title = context.getString(R.string.access_control_mode),
+                        options = accessItems.map { it.second },
+                        selectedIndex = accessItems.indexOfFirst { it.first == accessControlMode }
+                            .coerceAtLeast(0),
+                        value = accessItems.firstOrNull { it.first == accessControlMode }?.second
+                            ?: accessControlMode.name,
+                        enabled = dependenciesEnabled,
+                        onSelect = { index -> onAccessControl(accessItems[index].first) },
+                    )
+                }
+                row {
+                    MaterialValueRow(
+                        title = context.getString(R.string.access_control_packages),
+                        summary = context.getString(R.string.access_control_packages_summary),
+                        onClick = onAccessControlList,
+                    )
+                }
             }
 
             MaterialBottomSpacer()

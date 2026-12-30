@@ -21,7 +21,6 @@ import com.github.kr328.clash.design.model.ProfileProvider
 import com.github.kr328.clash.design.ui.MaterialBottomSpacer
 import com.github.kr328.clash.design.ui.MaterialGroup
 import com.github.kr328.clash.design.ui.MaterialPageScaffold
-import com.github.kr328.clash.design.ui.MaterialRowDivider
 import com.github.kr328.clash.design.ui.MaterialSection
 import com.github.kr328.clash.design.ui.MaterialValueRow
 import com.github.kr328.clash.design.ui.isCouiDarkTheme
@@ -52,18 +51,19 @@ internal fun MaterialNewProfileScreen(
             MaterialSection(context.getString(R.string.import_))
 
             MaterialGroup {
-                state.providers.forEachIndexed { index, provider ->
-                    if (index > 0) MaterialRowDivider()
-                    MaterialValueRow(
-                        title = provider.summary,
-                        onClick = {
-                            if (provider is ProfileProvider.External) {
-                                onDetail(provider)
-                            } else {
-                                onCreate(provider)
-                            }
-                        },
-                    )
+                state.providers.forEach { provider ->
+                    row {
+                        MaterialValueRow(
+                            title = provider.summary,
+                            onClick = {
+                                if (provider is ProfileProvider.External) {
+                                    onDetail(provider)
+                                } else {
+                                    onCreate(provider)
+                                }
+                            },
+                        )
+                    }
                 }
             }
 

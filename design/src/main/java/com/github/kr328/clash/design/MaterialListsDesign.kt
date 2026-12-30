@@ -15,9 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -48,8 +46,8 @@ import com.github.kr328.clash.design.model.File
 import com.github.kr328.clash.design.store.UiStore
 import com.github.kr328.clash.design.ui.MaterialInputDialog
 import com.github.kr328.clash.design.ui.MaterialPageScaffold
+import com.github.kr328.clash.design.ui.MaterialTopBarIconButton
 import com.github.kr328.clash.design.ui.isCouiDarkTheme
-import com.github.kr328.clash.design.ui.materialMenuContainerColor
 import com.github.kr328.clash.design.util.ValidatorFileName
 import com.github.kr328.clash.design.util.elapsedIntervalString
 
@@ -90,32 +88,23 @@ internal fun MaterialAccessControlScreen(
         dark = dark,
         onBack = onBack,
         actions = {
-            IconButton(onClick = { if (searchOpen) onSearchClose() else onSearchOpen() }) {
-                Icon(
-                    painter = painterResource(
-                        if (searchOpen) {
-                            R.drawable.ic_baseline_close
-                        } else {
-                            R.drawable.ic_baseline_search
-                        }
-                    ),
-                    contentDescription = null,
-                )
-            }
+            MaterialTopBarIconButton(
+                icon = if (searchOpen) R.drawable.ic_baseline_close else R.drawable.ic_baseline_search,
+                contentDescription = context.getString(
+                    if (searchOpen) R.string.close else R.string.search
+                ),
+                onClick = { if (searchOpen) onSearchClose() else onSearchOpen() },
+            )
             Box {
-                IconButton(onClick = { menuOpen = true }) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_baseline_more_vert),
-                        contentDescription = null,
-                    )
-                }
+                MaterialTopBarIconButton(
+                    icon = R.drawable.ic_baseline_more_vert,
+                    contentDescription = context.getString(R.string.more),
+                    onClick = { menuOpen = true },
+                )
                 DropdownMenu(
                     expanded = menuOpen,
                     onDismissRequest = { menuOpen = false },
-                    shape = RoundedCornerShape(20.dp),
-                    containerColor = materialMenuContainerColor(),
-                    tonalElevation = 3.dp,
-                    shadowElevation = 6.dp,
+                    shape = MaterialTheme.shapes.small,
                 ) {
                     MaterialMenuAction(context.getString(R.string.select_all)) {
                         menuOpen = false
@@ -198,7 +187,7 @@ internal fun MaterialAccessControlScreen(
                     value = query,
                     onValueChange = onQuery,
                     singleLine = true,
-                    placeholder = { Text(context.getString(R.string.search), fontSize = 14.sp) },
+                    placeholder = { Text(context.getString(R.string.search)) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -218,14 +207,10 @@ internal fun MaterialAccessControlScreen(
                 items(visible, key = { it.packageName }) { app ->
                     Card(
                         Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        ),
                     ) {
                         ListItem(
-                            headlineContent = { Text(app.label, fontSize = 16.sp) },
-                            supportingContent = { Text(app.packageName, fontSize = 12.sp) },
+                            onClick = { onToggle(app.packageName) },
+                            supportingContent = { Text(app.packageName) },
                             leadingContent = { MaterialAppIcon(app) },
                             trailingContent = {
                                 Switch(
@@ -234,8 +219,9 @@ internal fun MaterialAccessControlScreen(
                                 )
                             },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                            modifier = Modifier.clickable { onToggle(app.packageName) },
-                        )
+                        ) {
+                            Text(app.label)
+                        }
                     }
                 }
             }
@@ -262,30 +248,19 @@ private fun MaterialMenuAction(
     onClick: () -> Unit,
 ) {
     DropdownMenuItem(
-        text = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (checked) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_outline_check_circle),
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                    Spacer(Modifier.size(8.dp))
-                }
-                Text(text, fontSize = 14.sp)
-            }
-        },
+        text = { Text(text) },
         onClick = onClick,
-        modifier = if (checked) {
-            Modifier
-                .padding(horizontal = 8.dp)
-                .background(
-                    MaterialTheme.colorScheme.secondaryContainer,
-                    RoundedCornerShape(12.dp),
+        trailingIcon = if (checked) {
+            {
+                Icon(
+                    painter = painterResource(R.drawable.ic_outline_check_circle),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.primary,
                 )
+            }
         } else {
-            Modifier
+            null
         },
     )
 }
@@ -324,13 +299,11 @@ internal fun MaterialFilesScreen(
         dark = dark,
         onBack = onBack,
         actions = {
-            IconButton(onClick = onNew) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_baseline_add),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
+            MaterialTopBarIconButton(
+                icon = R.drawable.ic_baseline_add,
+                contentDescription = context.getString(R.string.add),
+                onClick = onNew,
+            )
         },
     ) { padding ->
         LazyColumn(
@@ -341,20 +314,15 @@ internal fun MaterialFilesScreen(
             items(files, key = { it.id }) { file ->
                 Card(
                     Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    ),
                 ) {
                     val menuExpanded = menuFile == file
                     ListItem(
-                        headlineContent = { Text(file.name, fontSize = 16.sp) },
+                        onClick = { onOpen(file) },
                         supportingContent = {
                             Text(
                                 (now - file.lastModified)
                                     .coerceAtLeast(0)
-                                    .elapsedIntervalString(context),
-                                fontSize = 12.sp,
+                                    .elapsedIntervalString(context)
                             )
                         },
                         leadingContent = {
@@ -379,16 +347,13 @@ internal fun MaterialFilesScreen(
                                             painter = painterResource(
                                                 R.drawable.ic_baseline_more_vert
                                             ),
-                                            contentDescription = null,
+                                            contentDescription = context.getString(R.string.more),
                                         )
                                     }
                                     DropdownMenu(
                                         expanded = menuExpanded,
                                         onDismissRequest = onDismissMenu,
-                                        shape = RoundedCornerShape(20.dp),
-                                        containerColor = materialMenuContainerColor(),
-                                        tonalElevation = 3.dp,
-                                        shadowElevation = 6.dp,
+                                        shape = MaterialTheme.shapes.small,
                                     ) {
                                         DropdownMenuItem(
                                             text = { Text(context.getString(R.string.rename)) },
@@ -422,8 +387,9 @@ internal fun MaterialFilesScreen(
                             }
                         },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        modifier = Modifier.clickable { onOpen(file) },
-                    )
+                    ) {
+                        Text(file.name)
+                    }
                 }
             }
         }

@@ -10,11 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.github.kr328.clash.core.model.LogMessage
 import com.github.kr328.clash.design.ui.MaterialPageScaffold
+import com.github.kr328.clash.design.ui.MaterialTopBarIconButton
 import com.github.kr328.clash.design.ui.isCouiDarkTheme
 import java.text.SimpleDateFormat
 
@@ -60,27 +58,23 @@ internal fun MaterialLogcatScreen(
         onBack = onBack,
         actions = {
             if (streaming) {
-                IconButton(onClick = onStop) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_baseline_stop),
-                        contentDescription = null,
-                        tint = Color(0xFFE53935),
-                    )
-                }
-            }
-            IconButton(onClick = onDelete) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_baseline_delete),
-                    contentDescription = null,
+                MaterialTopBarIconButton(
+                    icon = R.drawable.ic_baseline_stop,
+                    contentDescription = context.getString(R.string.stop),
+                    onClick = onStop,
+                    tint = MaterialTheme.colorScheme.error,
                 )
             }
-            IconButton(onClick = onExport) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_baseline_publish),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
+            MaterialTopBarIconButton(
+                icon = R.drawable.ic_baseline_delete,
+                contentDescription = context.getString(R.string.delete),
+                onClick = onDelete,
+            )
+            MaterialTopBarIconButton(
+                icon = R.drawable.ic_baseline_publish,
+                contentDescription = context.getString(R.string.export),
+                onClick = onExport,
+            )
         },
     ) { padding ->
         LazyColumn(
@@ -92,10 +86,6 @@ internal fun MaterialLogcatScreen(
             items(messages) { message ->
                 Card(
                     Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    ),
                 ) {
                     Column(
                         Modifier
@@ -105,13 +95,13 @@ internal fun MaterialLogcatScreen(
                     ) {
                         Text(
                             text = "${timeFormat.format(message.time)}  ${message.level.name}",
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.labelSmall,
                             color = LogLevelColor(message.level),
                         )
                         Text(
                             text = message.message,
                             modifier = Modifier.padding(top = 4.dp),
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.bodySmall,
                             fontFamily = FontFamily.Monospace,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
@@ -124,8 +114,8 @@ internal fun MaterialLogcatScreen(
 
 @Composable
 private fun LogLevelColor(level: LogMessage.Level): Color = when (level) {
-    LogMessage.Level.Error -> Color(0xFFE5484D)
-    LogMessage.Level.Warning -> Color(0xFFF5A524)
+    LogMessage.Level.Error -> MaterialTheme.colorScheme.error
+    LogMessage.Level.Warning -> MaterialTheme.colorScheme.tertiary
     LogMessage.Level.Info -> MaterialTheme.colorScheme.primary
     else -> MaterialTheme.colorScheme.onSurfaceVariant
 }
