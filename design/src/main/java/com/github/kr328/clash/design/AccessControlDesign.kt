@@ -441,9 +441,11 @@ private fun AccessControlTopBar(
             ) {
                 BasicText(
                     text = title,
-                    style = com.itos.coui.topappbar.CouiTopAppBarDefaults
-                        .titleTextStyle()
-                        .copy(color = colors.title),
+                    style = TextStyle(
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.title,
+                    ),
                 )
             }
 

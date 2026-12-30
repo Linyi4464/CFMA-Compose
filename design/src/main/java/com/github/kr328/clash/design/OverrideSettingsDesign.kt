@@ -585,7 +585,16 @@ private fun OverrideScreen(
                 backdrop = backdrop,
                 modifier = Modifier.align(Alignment.TopCenter),
                 onBack = onBack,
-                title = context.getString(R.string.override),
+                title = {
+                    androidx.compose.foundation.text.BasicText(
+                        text = context.getString(R.string.override),
+                        style = TextStyle(
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.title,
+                        ),
+                    )
+                },
             ) {
                 CouiTopBarButton(
                     icon = R.drawable.ic_baseline_restore,

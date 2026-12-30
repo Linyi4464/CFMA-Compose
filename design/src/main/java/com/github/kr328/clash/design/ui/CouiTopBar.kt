@@ -28,23 +28,6 @@ fun CouiTopBarActions(
     backdrop: CouiBackdrop,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
-    title: String,
-    actions: @Composable RowScope.() -> Unit = {},
-) {
-    CouiTopBarActions(
-        backdrop = backdrop,
-        modifier = modifier,
-        onBack = onBack,
-        title = { androidx.compose.material3.Text(text = title, maxLines = 1) },
-        actions = actions,
-    )
-}
-
-@Composable
-fun CouiTopBarActions(
-    backdrop: CouiBackdrop,
-    modifier: Modifier = Modifier,
-    onBack: (() -> Unit)? = null,
     title: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
 ) {

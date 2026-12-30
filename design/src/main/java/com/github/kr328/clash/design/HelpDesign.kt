@@ -137,7 +137,16 @@ private fun HelpScreen(onBack: () -> Unit, openLink: (Uri) -> Unit) {
                 backdrop = backdrop,
                 modifier = Modifier.align(Alignment.TopCenter),
                 onBack = onBack,
-                title = context.getString(R.string.help),
+                title = {
+                    BasicText(
+                        text = context.getString(R.string.help),
+                        style = TextStyle(
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.title,
+                        ),
+                    )
+                },
             ) { }
         }
     }

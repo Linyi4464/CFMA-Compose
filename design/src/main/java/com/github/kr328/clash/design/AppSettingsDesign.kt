@@ -435,7 +435,16 @@ private fun AppSettingsScreen(
                 backdrop = backdrop,
                 modifier = Modifier.align(Alignment.TopCenter),
                 onBack = onBack,
-                title = context.getString(R.string.app),
+                title = {
+                    BasicText(
+                        text = context.getString(R.string.app),
+                        style = TextStyle(
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.title,
+                        ),
+                    )
+                },
             )
             }
         }

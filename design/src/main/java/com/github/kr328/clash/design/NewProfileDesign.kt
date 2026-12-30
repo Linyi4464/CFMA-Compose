@@ -210,7 +210,16 @@ private fun NewProfileScreen(
             backdrop = backdrop,
             modifier = Modifier.align(Alignment.TopCenter),
             onBack = onBack,
-                title = title,
+            title = {
+                BasicText(
+                    text = title,
+                    style = TextStyle(
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.title,
+                    ),
+                )
+            },
         ) { }
     }
     }
