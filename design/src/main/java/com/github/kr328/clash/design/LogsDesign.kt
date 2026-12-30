@@ -238,16 +238,7 @@ private fun LogsScreen(
                     backdrop = backdrop,
                     modifier = Modifier.align(Alignment.TopCenter),
                     onBack = onBack,
-                    title = {
-                        BasicText(
-                            text = context.getString(R.string.logs),
-                            style = TextStyle(
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colors.title,
-                            ),
-                        )
-                    },
+                    title = context.getString(R.string.logs),
                 ) {
                     CouiTopBarButton(
                         icon = R.drawable.ic_baseline_assignment,

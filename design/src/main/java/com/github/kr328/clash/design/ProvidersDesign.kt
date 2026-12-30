@@ -257,16 +257,7 @@ private fun ProvidersScreen(
             backdrop = backdrop,
             modifier = Modifier.align(Alignment.TopCenter),
             onBack = onBack,
-            title = {
-                BasicText(
-                    text = context.getString(R.string.providers),
-                    style = TextStyle(
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colors.title,
-                    ),
-                )
-            },
+                title = context.getString(R.string.providers),
         ) {
             CouiTopBarButton(
                 icon = R.drawable.ic_baseline_sync,

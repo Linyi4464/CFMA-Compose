@@ -362,16 +362,7 @@ private fun FilesScreen(
                 backdrop = backdrop,
                 modifier = Modifier.align(Alignment.TopCenter),
                 onBack = onBack,
-                title = {
-                    androidx.compose.foundation.text.BasicText(
-                        text = context.getString(R.string.files),
-                        style = androidx.compose.ui.text.TextStyle(
-                            fontSize = 20.sp,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                            color = colors.title,
-                        ),
-                    )
-                },
+                title = context.getString(R.string.files),
             ) {
                 com.github.kr328.clash.design.ui.CouiTopBarButton(
                     icon = R.drawable.ic_baseline_add,

@@ -457,16 +457,7 @@ class PropertiesDesign(context: Context) : Design<PropertiesDesign.Request>(cont
                     backdrop = backdrop,
                     modifier = Modifier.align(Alignment.TopCenter),
                     onBack = onBack,
-                    title = {
-                        BasicText(
-                            text = context.getString(R.string.properties),
-                            style = TextStyle(
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colors.title,
-                            ),
-                        )
-                    },
+                title = context.getString(R.string.properties),
                 ) { }
 
                 com.itos.coui.dialog.LoadingDialog(

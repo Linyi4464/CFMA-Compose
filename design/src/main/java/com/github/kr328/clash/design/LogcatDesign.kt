@@ -238,16 +238,7 @@ private fun LogcatScreen(
                     backdrop = backdrop,
                     modifier = Modifier.align(Alignment.TopCenter),
                     onBack = onBack,
-                    title = {
-                        BasicText(
-                            text = context.getString(R.string.logcat),
-                            style = TextStyle(
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colors.title,
-                            ),
-                        )
-                    },
+                    title = context.getString(R.string.logcat),
                 ) {
                     if (streaming) {
                         CouiTopBarButton(
