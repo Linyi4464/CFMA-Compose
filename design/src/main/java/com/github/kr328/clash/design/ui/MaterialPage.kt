@@ -136,7 +136,9 @@ fun MaterialGroup(
 ) {
     val scope = MaterialGroupScope().apply(content)
     val rows = scope.rows
-    val containerColor = ListItemDefaults.segmentedColors().containerColor
+    // segmentedColors() 默认容器色是 surface，与页面背景相同会导致分段不可见；
+    // 按 M3 Expressive 示例使用 surfaceContainer 作为分段底色。
+    val containerColor = MaterialTheme.colorScheme.surfaceContainer
 
     Column(
         modifier = modifier
