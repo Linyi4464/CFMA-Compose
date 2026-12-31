@@ -63,7 +63,7 @@ internal fun MaterialShell(
     val context = LocalContext.current
     val dark = context.isCouiDarkTheme()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val pagerState = rememberShellTabPager(state) { design.showTab(it) }
+    val pagerState = rememberShellTabPager(design) { design.showTab(it) }
 
     val tabTitle = when (state.tab) {
         CouiTab.Home -> context.getString(R.string.home_title)

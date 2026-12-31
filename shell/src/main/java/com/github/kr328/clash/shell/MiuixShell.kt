@@ -101,7 +101,7 @@ internal fun MiuixShell(
     val context = LocalContext.current
     val dark = context.isCouiDarkTheme()
     val scrollBehavior = MiuixScrollBehavior()
-    val pagerState = rememberShellTabPager(state) { design.showTab(it) }
+    val pagerState = rememberShellTabPager(design) { design.showTab(it) }
 
     val navOwner = remember {
         object : androidx.navigationevent.NavigationEventDispatcherOwner {

@@ -171,6 +171,9 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
         state.value = state.value.copy(tab = tab)
     }
 
+    internal val currentTab: CouiTab
+        get() = state.value.tab
+
     suspend fun setClashRunning(running: Boolean) = update {
         state.value = state.value.copy(home = state.value.home.copy(running = running))
     }
@@ -305,7 +308,7 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
             MiuixShell(state, design)
             return
         }
-        val pagerState = rememberShellTabPager(state) { design.showTab(it) }
+        val pagerState = rememberShellTabPager(design) { design.showTab(it) }
 
         val homeBehavior = CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(homeScroll)
         val profilesBehavior = CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(profilesScroll)

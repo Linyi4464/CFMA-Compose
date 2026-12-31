@@ -25,10 +25,10 @@ import kotlinx.coroutines.flow.filterNotNull
  */
 @Composable
 internal fun rememberShellTabPager(
-    state: ShellDesign.UiState,
+    design: ShellDesign,
     onSelectTab: (CouiTab) -> Unit,
 ): PagerState {
-    val pagerState = rememberPagerState(initialPage = state.tab.ordinal) {
+    val pagerState = rememberPagerState(initialPage = design.currentTab.ordinal) {
         CouiTab.entries.size
     }
     val context = LocalContext.current
@@ -46,22 +46,26 @@ internal fun rememberShellTabPager(
             }
     }
 
-    LaunchedEffect(state.tab) {
-        val target = state.tab.ordinal
-        DiagnosticTrace.append(
-            context,
-            "tab-effect state=${state.tab} current=${pagerState.currentPage} " +
-                "targetPage=${pagerState.targetPage} scrolling=${pagerState.isScrollInProgress}",
-        )
-        if (pagerState.currentPage != target || pagerState.targetPage != target) {
-            DiagnosticTrace.append(context, "pager animate start target=$target")
-            pagerState.animateScrollToPage(target)
-            DiagnosticTrace.append(
-                context,
-                "pager animate end target=$target current=${pagerState.currentPage}",
-            )
+    LaunchedEffect(pagerState, design) {
+        snapshotFlow { design.currentTab }
+            .distinctUntilChanged()
+            .collect { tab ->
+                val target = tab.ordinal
+                DiagnosticTrace.append(
+                    context,
+                    "tab-effect state=$tab current=${pagerState.currentPage} " +
+                        "targetPage=${pagerState.targetPage} scrolling=${pagerState.isScrollInProgress}",
+                )
+                if (pagerState.currentPage != target || pagerState.targetPage != target) {
+                    DiagnosticTrace.append(context, "pager animate start target=$target")
+                    pagerState.animateScrollToPage(target)
+                    DiagnosticTrace.append(
+                        context,
+                        "pager animate end target=$target current=${pagerState.currentPage}",
+                    )
+                }
+            }
         }
-    }
 
     return pagerState
 }
