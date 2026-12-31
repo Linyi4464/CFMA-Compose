@@ -36,12 +36,12 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import com.github.kr328.clash.design.R
 import com.itos.coui.backdrop.CouiBackdrop
 import com.itos.coui.backdrop.ProvideCouiBackdrop
 import com.itos.coui.backdrop.couiBackdrop
 import com.itos.coui.backdrop.rememberCouiBackdrop
+import com.itos.coui.effect.CouiFloatingRenderer
 import com.itos.coui.navigation.CouiNavigationItem
 import com.itos.coui.navigation.NavigationBar
 import com.itos.coui.theme.CouiTheme
@@ -64,35 +64,38 @@ fun CouiScaffold(
     topBar: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    CouiTheme(darkTheme = LocalContext.current.isCouiDarkTheme()) {
-        val context = LocalContext.current
-        val items = CouiTab.entries.map { tab ->
-            val icon: ImageVector = ImageVector.vectorResource(tab.iconRes)
-            CouiNavigationItem(
-                title = context.getString(tab.titleRes),
-                icon = icon,
-                selectedIcon = icon,
-            )
-        }
+    val context = LocalContext.current
+    val renderer = remember { CouiFloatingRenderer() }
+    val items = CouiTab.entries.map { tab ->
+        val icon: ImageVector = ImageVector.vectorResource(tab.iconRes)
+        CouiNavigationItem(
+            title = context.getString(tab.titleRes),
+            icon = icon,
+            selectedIcon = icon,
+        )
+    }
 
-        Scaffold(
-            modifier = modifier.fillMaxSize(),
-            topBar = topBar,
-            bottomBar = {
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = topBar,
+        bottomBar = {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+            ) {
                 NavigationBar(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp)
-                        .zIndex(1f),
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                    renderer = renderer,
                     items = items,
                     selectedIndex = selected.ordinal,
                     onSelection = { index -> onSelect(CouiTab.entries[index]) },
                 )
-            },
-            containerColor = CouiTheme.colorScheme.background,
-        ) { padding ->
-            content(padding)
-        }
+            }
+        },
+        containerColor = CouiTheme.colorScheme.background,
+    ) { padding ->
+        content(padding)
     }
 }
 

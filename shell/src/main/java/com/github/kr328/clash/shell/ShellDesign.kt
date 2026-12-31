@@ -59,6 +59,8 @@ import com.github.kr328.clash.design.R
 import com.github.kr328.clash.design.ui.CouiTopBarButton
 import com.github.kr328.clash.design.ui.CouiScaffold
 import com.github.kr328.clash.design.ui.CouiTab
+import com.github.kr328.clash.design.ui.CouiAppRoot
+import com.github.kr328.clash.design.ui.isCouiDarkTheme
 import com.github.kr328.clash.design.util.layoutInflater
 import com.github.kr328.clash.design.util.toBytesString
 import com.github.kr328.clash.design.util.toString
@@ -307,12 +309,11 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
         val profilesBehavior = CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(profilesScroll)
         val settingsBehavior = CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(settingsScroll)
 
+        CouiAppRoot(dark = context.isCouiDarkTheme()) {
         CouiScaffold(
             selected = state.tab,
             onSelect = { tab -> design.showTab(tab) },
         ) { padding ->
-            com.itos.coui.menu.ProvideCouiMenuBackdrop(isolateContent = false) { windowSource ->
-            Box(Modifier.fillMaxSize().then(windowSource)) {
             androidx.compose.foundation.pager.HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.fillMaxSize(),
@@ -347,7 +348,6 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
                         CouiTab.Settings -> SettingsBody(settingsScroll, contentPadding) { design.request(it) }
                     }
                 }
-            }
             }
             val dialogWindow = com.github.kr328.clash.design.ui.rememberCouiDialogWindow()
 
@@ -389,7 +389,7 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
                     backdrop = dialogWindow.backdrop,
                 )
             }
-            }
+        }
         }
     }
 
