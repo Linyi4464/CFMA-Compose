@@ -9,6 +9,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import com.github.kr328.clash.design.ui.CouiTab
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 
 /**
  * 主界面三个 tab 共享一个 PagerState。
@@ -31,7 +32,10 @@ internal fun rememberShellTabPager(
     val currentOnSelect by rememberUpdatedState(onSelectTab)
 
     LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.settledPage }
+        snapshotFlow {
+            if (pagerState.isScrollInProgress) null else pagerState.settledPage
+        }
+            .filterNotNull()
             .distinctUntilChanged()
             .collect { page ->
                 CouiTab.entries.getOrNull(page)?.let(currentOnSelect)
