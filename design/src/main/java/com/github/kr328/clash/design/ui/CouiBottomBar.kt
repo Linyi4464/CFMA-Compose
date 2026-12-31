@@ -29,6 +29,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
@@ -37,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.github.kr328.clash.design.R
+import com.github.kr328.clash.design.util.DiagnosticTrace
 import com.itos.coui.backdrop.CouiBackdrop
 import com.itos.coui.backdrop.ProvideCouiBackdrop
 import com.itos.coui.backdrop.couiBackdrop
@@ -83,13 +87,37 @@ fun CouiScaffold(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                if (event.type == PointerEventType.Press ||
+                                    event.type == PointerEventType.Release
+                                ) {
+                                    val change = event.changes.firstOrNull() ?: continue
+                                    DiagnosticTrace.append(
+                                        context,
+                                        "coui-nav-touch type=${event.type} " +
+                                            "x=${change.position.x.toInt()} " +
+                                            "y=${change.position.y.toInt()} pressed=${change.pressed}",
+                                    )
+                                }
+                            }
+                        }
+                    }
             ) {
                 NavigationBar(
                     modifier = Modifier.align(Alignment.BottomCenter),
                     renderer = renderer,
                     items = items,
                     selectedIndex = selected.ordinal,
-                    onSelection = { index -> onSelect(CouiTab.entries[index]) },
+                    onSelection = { index ->
+                        DiagnosticTrace.append(
+                            context,
+                            "coui-nav-select index=$index selected=${selected.ordinal}",
+                        )
+                        onSelect(CouiTab.entries[index])
+                    },
                 )
             }
         },

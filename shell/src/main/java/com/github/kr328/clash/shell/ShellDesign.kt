@@ -62,6 +62,7 @@ import com.github.kr328.clash.design.ui.CouiTab
 import com.github.kr328.clash.design.ui.CouiAppRoot
 import com.github.kr328.clash.design.ui.isCouiDarkTheme
 import com.github.kr328.clash.design.util.layoutInflater
+import com.github.kr328.clash.design.util.DiagnosticTrace
 import com.github.kr328.clash.design.util.toBytesString
 import com.github.kr328.clash.design.util.toString
 import com.github.kr328.clash.service.model.Profile
@@ -166,6 +167,7 @@ class ShellDesign(context: Context) : Design<ShellDesign.Request>(context) {
     }
 
     fun showTab(tab: CouiTab) {
+        DiagnosticTrace.append(context, "showTab $tab from=${state.value.tab}")
         state.value = state.value.copy(tab = tab)
     }
 

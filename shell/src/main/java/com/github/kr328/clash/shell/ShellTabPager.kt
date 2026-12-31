@@ -7,7 +7,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.platform.LocalContext
 import com.github.kr328.clash.design.ui.CouiTab
+import com.github.kr328.clash.design.util.DiagnosticTrace
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 
@@ -29,6 +31,7 @@ internal fun rememberShellTabPager(
     val pagerState = rememberPagerState(initialPage = state.tab.ordinal) {
         CouiTab.entries.size
     }
+    val context = LocalContext.current
     val currentOnSelect by rememberUpdatedState(onSelectTab)
 
     LaunchedEffect(pagerState) {
@@ -38,14 +41,25 @@ internal fun rememberShellTabPager(
             .filterNotNull()
             .distinctUntilChanged()
             .collect { page ->
+                DiagnosticTrace.append(context, "pager settled=$page")
                 CouiTab.entries.getOrNull(page)?.let(currentOnSelect)
             }
     }
 
     LaunchedEffect(state.tab) {
         val target = state.tab.ordinal
+        DiagnosticTrace.append(
+            context,
+            "tab-effect state=${state.tab} current=${pagerState.currentPage} " +
+                "targetPage=${pagerState.targetPage} scrolling=${pagerState.isScrollInProgress}",
+        )
         if (pagerState.currentPage != target || pagerState.targetPage != target) {
+            DiagnosticTrace.append(context, "pager animate start target=$target")
             pagerState.animateScrollToPage(target)
+            DiagnosticTrace.append(
+                context,
+                "pager animate end target=$target current=${pagerState.currentPage}",
+            )
         }
     }
 
